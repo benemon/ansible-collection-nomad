@@ -256,12 +256,22 @@ as a change.</p>
 </section>
 <section id="waiting">
 <h2>Waiting<a class="headerlink" href="#waiting" title="Link to this heading"></a></h2>
-<p>By default a registration waits. The module blocks on the evaluation the
-registration created until it completes, then, for a job that has a deployment,
-on the latest deployment until it reaches a terminal status. A deployment that
-ends anywhere other than <code class="docutils literal notranslate"><span class="pre">successful</span></code> fails the task, as does an evaluation
-whose allocations cannot all be placed; the failed deployment or the
-<code class="docutils literal notranslate"><span class="pre">FailedTGAllocs</span></code> of the evaluation are in the failure result.</p>
+<p>By default a registration waits, as <code class="docutils literal notranslate"><span class="pre">nomad</span> <span class="pre">job</span> <span class="pre">run</span></code> does. The module blocks
+on the evaluation the registration created until it completes, then, when the
+evaluation names a deployment for this version of the job, on that deployment
+until it reaches a terminal status. A deployment that ends anywhere other than
+<code class="docutils literal notranslate"><span class="pre">successful</span></code> fails the task, with the deployment in the failure result.</p>
+<p>An evaluation that cannot place every allocation reports <code class="docutils literal notranslate"><span class="pre">FailedTGAllocs</span></code> and
+a blocked evaluation, which Nomad runs again when capacity changes, for example
+once an earlier allocation finishes stopping. When the registration has a
+deployment, the deployment decides: if Nomad places the allocations later and
+the deployment ends <code class="docutils literal notranslate"><span class="pre">successful</span></code>, the task succeeds. When it has none, as for
+a batch job or a job without an <code class="docutils literal notranslate"><span class="pre">update</span></code> block, the placement
+failure fails the task at once. A failure that follows a placement failure
+carries <code class="docutils literal notranslate"><span class="pre">failed_tg_allocs</span></code>.</p>
+<p>A job with a deployment that can never be placed therefore fails only at the timeout,
+with the placement failure first in the message and <code class="docutils literal notranslate"><span class="pre">failed_tg_allocs</span></code> and
+<code class="docutils literal notranslate"><span class="pre">blocked_eval</span></code> in the result.</p>
 <p><code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="../nomad_job_module.html#ansible-collections-benemon-nomad-nomad-job-module-parameter-timeout"><span class="std std-ref"><span class="pre">timeout</span></span></a></strong></code> bounds the whole wait, 300
 seconds by default. With <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="../nomad_job_module.html#ansible-collections-benemon-nomad-nomad-job-module-parameter-wait"><span class="std std-ref"><span class="pre">wait=false</span></span></a></code>
 the task returns as soon as the server accepts the registration, with

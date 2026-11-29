@@ -189,7 +189,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <li><p>Whether a registration changes anything is decided by the server’s plan endpoint, so an unchanged job reports no change.</p></li>
 <li><p>The diff shows the job on the server before and the submitted document after.</p></li>
 <li><p>A value is given in one place only. <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-job-module-parameter-name"><span class="std std-ref"><span class="pre">name</span></span></a></strong></code>, <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-job-module-parameter-namespace"><span class="std std-ref"><span class="pre">namespace</span></span></a></strong></code> and <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-job-module-parameter-region"><span class="std std-ref"><span class="pre">region</span></span></a></strong></code> fail the task when the specification also carries <code class="docutils literal notranslate"><span class="pre">ID</span></code>, <code class="docutils literal notranslate"><span class="pre">Namespace</span></code> or <code class="docutils literal notranslate"><span class="pre">Region</span></code>; nothing is overridden and nothing is ignored. A document read back from the API carries all three, so it is registered without those options. A <code class="docutils literal notranslate"><span class="pre">Namespace</span></code> or <code class="docutils literal notranslate"><span class="pre">Region</span></code> in the specification is the one the job is read and planned in.</p></li>
-<li><p>By default the module waits for the evaluation and, for service jobs, for the deployment to finish, and fails when allocations cannot be placed or the deployment fails.</p></li>
+<li><p>By default the module waits for the evaluation and, for a job with a deployment, for that deployment to finish, and fails when allocations cannot be placed or the deployment fails. As with <code class="docutils literal notranslate"><span class="pre">nomad</span> <span class="pre">job</span> <span class="pre">run</span></code>, when the registration has a deployment, that deployment decides, so allocations Nomad could not place at first and placed later from the blocked evaluation do not fail the task.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -366,8 +366,8 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="parameter-wait"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-job-module-parameter-wait"><strong>wait</strong></p>
 <a class="ansibleOptionLink" href="#parameter-wait" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Wait for the evaluation to complete and, for service jobs, for the latest deployment to reach a terminal status.</p>
-<p>Failed placements and failed deployments fail the task.</p>
+<td><div class="ansible-option-cell"><p>Wait for the evaluation to complete and, when it names a deployment for this registration, for that deployment to reach a terminal status.</p>
+<p>A deployment that does not end <code class="docutils literal notranslate"><span class="pre">successful</span></code> fails the task. Allocations the evaluation could not place fail it at once when the registration has no deployment, as for a batch job or a job without an <code class="docutils literal notranslate"><span class="pre">update</span></code> block; otherwise the deployment decides, so a job that can never be placed fails at <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-job-module-parameter-timeout"><span class="std std-ref"><span class="pre">timeout</span></span></a></strong></code>.</p>
 <p>Registering a periodic or parameterized job creates no evaluation, so there is nothing to wait for.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
@@ -433,8 +433,8 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="return-deployment"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-job-module-return-deployment"><strong>deployment</strong></p>
 <a class="ansibleOptionLink" href="#return-deployment" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The latest deployment of the job after waiting, as the API returns it.</p>
-<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-job-module-parameter-wait"><span class="std std-ref"><span class="pre">wait=true</span></span></a></code> and the job has a deployment</p>
+<td><div class="ansible-option-cell"><p>The deployment of this registration after waiting, as the API returns it.</p>
+<p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-job-module-parameter-wait"><span class="std std-ref"><span class="pre">wait=true</span></span></a></code> and the registration has a deployment</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
