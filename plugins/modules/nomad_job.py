@@ -233,7 +233,9 @@ def main():
                 module.exit_json(changed=True, diff=diff)
             eval_id = client.jobs.deregister(p["name"], purge=p["purge"])[0]
             if p["wait"] and eval_id:
-                wait_for_eval(module, client, eval_id, deadline)
+                ev = wait_for_eval(module, client, eval_id, deadline)
+                if ev.failed_tg_allocs:
+                    module.fail_json(msg="evaluation %s could not place every allocation" % eval_id, failed_tg_allocs=ev.failed_tg_allocs)
             module.exit_json(changed=True, eval_id=eval_id, diff=diff)
 
         job, submission = document(module, client, p["jobspec"], p["hcl_variables"])
