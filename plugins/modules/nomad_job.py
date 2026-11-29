@@ -15,8 +15,10 @@ description:
     also carries C(ID), C(Namespace) or C(Region); nothing is overridden and nothing is ignored. A document read back
     from the API carries all three, so it is registered without those options. A C(Namespace) or C(Region) in the
     specification is the one the job is read and planned in.
-  - By default the module waits for the evaluation and, for service jobs, for the deployment to finish, and fails when
-    allocations cannot be placed or the deployment fails.
+  - By default the module waits for the evaluation and, for a job with a deployment, for that deployment to finish, and
+    fails when allocations cannot be placed or the deployment fails. As with C(nomad job run), when the registration has
+    a deployment, that deployment decides, so allocations Nomad could not place at first and placed later from
+    the blocked evaluation do not fail the task.
 options:
   jobspec:
     description:
@@ -52,8 +54,11 @@ options:
     default: false
   wait:
     description:
-      - Wait for the evaluation to complete and, for service jobs, for the latest deployment to reach a terminal status.
-      - Failed placements and failed deployments fail the task.
+      - Wait for the evaluation to complete and, when it names a deployment for this registration, for that deployment
+        to reach a terminal status.
+      - A deployment that does not end C(successful) fails the task. Allocations the evaluation could not place fail
+        it at once when the registration has no deployment, as for a batch job or a job without an C(update) block;
+        otherwise the deployment decides, so a job that can never be placed fails at O(timeout).
       - Registering a periodic or parameterized job creates no evaluation, so there is nothing to wait for.
     type: bool
     default: true
@@ -108,8 +113,8 @@ eval_id:
   returned: when a write was made
   type: str
 deployment:
-  description: The latest deployment of the job after waiting, as the API returns it.
-  returned: when O(wait=true) and the job has a deployment
+  description: The deployment of this registration after waiting, as the API returns it.
+  returned: when O(wait=true) and the registration has a deployment
   type: dict
 """
 
@@ -134,7 +139,7 @@ except ImportError:
 
 WAIT = timedelta(seconds=10)
 EVAL_DONE = ("complete", "failed", "canceled")
-DEPLOYMENT_RUNNING = ("running", "pending", "blocked", "unblocking", "paused")
+DEPLOYMENT_RUNNING = ("initializing", "running", "pending", "blocked", "unblocking", "paused")
 
 
 def wait_for_eval(module, client, eval_id, deadline):
@@ -144,26 +149,27 @@ def wait_for_eval(module, client, eval_id, deadline):
         if ev.status in EVAL_DONE:
             if ev.status != "complete":
                 module.fail_json(msg="evaluation %s %s: %s" % (eval_id, ev.status, ev.status_description))
-            if ev.failed_tg_allocs:
-                module.fail_json(msg="evaluation %s could not place every allocation" % eval_id, failed_tg_allocs=ev.failed_tg_allocs)
             return ev
         index = qm.last_index
     module.fail_json(msg="evaluation %s did not complete within %d seconds" % (eval_id, module.params["timeout"]))
 
 
-def wait_for_deployment(module, client, job_id, deadline):
-    dep = read_or_none(lambda: client.jobs.latest_deployment(job_id))
-    if dep is None:
-        return None
-    index = 0
-    while time.monotonic() < deadline:
+def wait_for_deployment(module, client, dep, index, ev, deadline):
+    """wait_for_deployment waits for the registration's deployment, whose outcome overrides the evaluation's placement
+    failures: Nomad can still place them from the blocked evaluation."""
+    while dep.status in DEPLOYMENT_RUNNING:
+        if time.monotonic() >= deadline:
+            msg = "deployment %s did not finish within %d seconds" % (dep.id, module.params["timeout"])
+            if ev.failed_tg_allocs:
+                module.fail_json(msg="evaluation %s could not place every allocation; %s" % (ev.id, msg), deployment=dep.to_json(),
+                                 failed_tg_allocs=ev.failed_tg_allocs, blocked_eval=ev.blocked_eval)
+            module.fail_json(msg=msg, deployment=dep.to_json())
         dep, qm = client.deployments.info(dep.id, QueryOptions(wait_index=index, wait_time=WAIT))
-        if dep.status not in DEPLOYMENT_RUNNING:
-            if dep.status != "successful":
-                module.fail_json(msg="deployment %s %s: %s" % (dep.id, dep.status, dep.status_description), deployment=dep.to_json())
-            return dep
         index = qm.last_index
-    module.fail_json(msg="deployment %s did not finish within %d seconds" % (dep.id, module.params["timeout"]), deployment=dep.to_json())
+    if dep.status != "successful":
+        placement = dict(failed_tg_allocs=ev.failed_tg_allocs) if ev.failed_tg_allocs else {}
+        module.fail_json(msg="deployment %s %s: %s" % (dep.id, dep.status, dep.status_description), deployment=dep.to_json(), **placement)
+    return dep
 
 
 def hcl_value(module, name, value):
@@ -227,7 +233,9 @@ def main():
                 module.exit_json(changed=True, diff=diff)
             eval_id = client.jobs.deregister(p["name"], purge=p["purge"])[0]
             if p["wait"] and eval_id:
-                wait_for_eval(module, client, eval_id, deadline)
+                ev = wait_for_eval(module, client, eval_id, deadline)
+                if ev.failed_tg_allocs:
+                    module.fail_json(msg="evaluation %s could not place every allocation" % eval_id, failed_tg_allocs=ev.failed_tg_allocs)
             module.exit_json(changed=True, eval_id=eval_id, diff=diff)
 
         job, submission = document(module, client, p["jobspec"], p["hcl_variables"])
@@ -252,10 +260,13 @@ def main():
         resp = client.jobs.register(job, policy_override=p["policy_override"], submission=submission)[0]
         result["eval_id"] = resp.eval_id
         if p["wait"] and resp.eval_id:
-            wait_for_eval(module, client, resp.eval_id, deadline)
-            dep = wait_for_deployment(module, client, job_id, deadline)
-            if dep is not None:
-                result["deployment"] = dep.to_json()
+            ev = wait_for_eval(module, client, resp.eval_id, deadline)
+            dep = read_or_none(lambda: client.deployments.info(ev.deployment_id)) if ev.deployment_id else None
+            if dep is not None and dep.job_spec_modify_index == resp.job_modify_index:
+                result["deployment"] = wait_for_deployment(module, client, dep, 0, ev, deadline).to_json()
+            if ev.failed_tg_allocs and "deployment" not in result:
+                module.fail_json(msg="evaluation %s could not place every allocation" % ev.id, failed_tg_allocs=ev.failed_tg_allocs,
+                                 blocked_eval=ev.blocked_eval)
         current = client.jobs.info(job_id)[0]
         module.exit_json(job=current.to_json(), **result)
 

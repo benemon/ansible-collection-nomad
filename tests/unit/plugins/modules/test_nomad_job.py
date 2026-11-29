@@ -1,3 +1,4 @@
+import itertools
 from unittest import mock
 
 import pytest
@@ -13,24 +14,37 @@ SPEC = {"ID": "web", "Name": "web", "Type": "service", "TaskGroups": [{"Name": "
 RUNNING = Job(id="web", name="web", type="service", status="running")
 
 
-def client(existing=None, diff_type="Added"):
+def client(existing=None, diff_type="Added", evaluation=None, deployments=None):
+    """client registers at job_modify_index 11; evaluations and deployments are served by ID, and each deployment ID
+    maps to the statuses it reports in turn, the last repeating."""
     c = mock.MagicMock()
     if existing is None:
         c.jobs.info.side_effect = [UnexpectedResponseError(404), (RUNNING, QueryMeta())]
     else:
         c.jobs.info.return_value = (existing, QueryMeta())
     c.jobs.plan.return_value = (JobPlanResponse(diff=JobDiff(type=diff_type)), WriteMeta())
-    c.jobs.register.return_value = (JobRegisterResponse(eval_id="ev1"), WriteMeta())
-    c.evaluations.info.return_value = (Evaluation(id="ev1", status="complete"), QueryMeta(last_index=1))
-    c.jobs.latest_deployment.return_value = (Deployment(id="dep1"), QueryMeta())
-    c.deployments.info.return_value = (Deployment(id="dep1", status="successful"), QueryMeta(last_index=2))
+    c.jobs.register.return_value = (JobRegisterResponse(eval_id="ev1", job_modify_index=11), WriteMeta())
+    evaluations = {"ev1": evaluation or Evaluation(id="ev1", status="complete", deployment_id="dep1"), "ev2": Evaluation(id="ev2", status="complete")}
+    c.evaluations.info.side_effect = lambda eval_id, q=None: (evaluations[eval_id], QueryMeta(last_index=1))
+    deployments = {"dep1": [deployment("dep1", "successful")], "dep0": [deployment("dep0", "failed", spec_index=5)], **(deployments or {})}
+    c.deployments.info.side_effect = lambda dep_id, q=None: (
+        deployments[dep_id].pop(0) if len(deployments[dep_id]) > 1 else deployments[dep_id][0], QueryMeta(last_index=2))
+    c.jobs.latest_deployment.return_value = (deployments["dep0"][0], QueryMeta())
     return c
+
+
+def deployment(dep_id, status, spec_index=11):
+    return Deployment(id=dep_id, status=status, status_description="%s status" % status, job_spec_modify_index=spec_index, job_modify_index=spec_index + 1)
+
+
+PLACEMENT_FAILED = dict(status="complete", failed_tg_allocs={"g": {"NodesExhausted": 1}}, blocked_eval="ev2")
 
 
 def test_register_and_wait(run):
     c = client()
     result = run(nomad_job, dict(jobspec=SPEC), c)
-    assert result["changed"] is True and result["eval_id"] == "ev1" and result["deployment"]["Status"] == "successful"
+    assert result["changed"] is True and result["eval_id"] == "ev1" and result["deployment"]["ID"] == "dep1"
+    assert result["deployment"]["Status"] == "successful"
     assert result["job"]["Status"] == "running"
     c.jobs.register.assert_called_once_with(SPEC, policy_override=False, submission=None)
 
@@ -86,20 +100,75 @@ def test_check_mode_plans_only(run):
     c.jobs.register.assert_not_called()
 
 
-def test_failed_placement_fails(run):
-    c = client()
-    c.evaluations.info.return_value = (Evaluation(id="ev1", status="complete", failed_tg_allocs={"g": {}}), QueryMeta(last_index=1))
+def test_placement_failure_without_a_deployment_fails_at_once(run):
+    c = client(evaluation=Evaluation(id="ev1", **PLACEMENT_FAILED))
     with pytest.raises(Fail) as e:
         run(nomad_job, dict(jobspec=SPEC), c)
     assert "could not place" in e.value.args[0]["msg"]
+    assert e.value.args[0]["failed_tg_allocs"] == {"g": {"NodesExhausted": 1}} and e.value.args[0]["blocked_eval"] == "ev2"
+    c.deployments.info.assert_not_called()
+
+
+def test_placement_failure_with_a_collected_deployment_fails_at_once(run):
+    c = client(evaluation=Evaluation(id="ev1", deployment_id="gone", **PLACEMENT_FAILED))
+    c.deployments.info.side_effect = UnexpectedResponseError(404)
+    with pytest.raises(Fail) as e:
+        run(nomad_job, dict(jobspec=SPEC), c)
+    assert "could not place" in e.value.args[0]["msg"] and "deployment" not in e.value.args[0]
+
+
+def test_deregistration_with_unplaced_allocations_fails(run):
+    c = client(RUNNING)
+    c.jobs.deregister.return_value = ("ev3", WriteMeta())
+    c.evaluations.info.side_effect = lambda eval_id, q=None: (Evaluation(id="ev3", **PLACEMENT_FAILED), QueryMeta(last_index=1))
+    with pytest.raises(Fail) as e:
+        run(nomad_job, dict(name="web", state="absent"), c)
+    assert "could not place" in e.value.args[0]["msg"] and e.value.args[0]["failed_tg_allocs"] == {"g": {"NodesExhausted": 1}}
+
+
+def test_placement_failure_with_a_deployment_for_another_version_fails_at_once(run):
+    c = client(evaluation=Evaluation(id="ev1", deployment_id="dep9", **PLACEMENT_FAILED),
+               deployments=dict(dep9=[deployment("dep9", "successful", spec_index=5)]))
+    with pytest.raises(Fail) as e:
+        run(nomad_job, dict(jobspec=SPEC), c)
+    assert "could not place" in e.value.args[0]["msg"] and "deployment" not in e.value.args[0]
+
+
+def test_placement_failure_then_successful_deployment_succeeds(run):
+    c = client(evaluation=Evaluation(id="ev1", deployment_id="dep2", **PLACEMENT_FAILED),
+               deployments=dict(dep2=[deployment("dep2", "running"), deployment("dep2", "successful")]))
+    result = run(nomad_job, dict(jobspec=SPEC), c)
+    assert result["deployment"]["ID"] == "dep2" and result["deployment"]["Status"] == "successful"
+    assert "failed_tg_allocs" not in result
+
+
+def test_placement_failure_then_failed_deployment_fails(run):
+    c = client(evaluation=Evaluation(id="ev1", deployment_id="dep2", **PLACEMENT_FAILED),
+               deployments=dict(dep2=[deployment("dep2", "running"), deployment("dep2", "failed")]))
+    with pytest.raises(Fail) as e:
+        run(nomad_job, dict(jobspec=SPEC), c)
+    assert e.value.args[0]["msg"] == "deployment dep2 failed: failed status"
+    assert e.value.args[0]["failed_tg_allocs"] == {"g": {"NodesExhausted": 1}}
+
+
+def test_timeout_with_placement_failure_leads_with_it(run):
+    c = client(evaluation=Evaluation(id="ev1", deployment_id="dep2", **PLACEMENT_FAILED), deployments=dict(dep2=[deployment("dep2", "running")]))
+    with mock.patch.object(nomad_job, "time", mock.Mock(monotonic=mock.Mock(side_effect=itertools.count(0, 100)))), pytest.raises(Fail) as e:
+        run(nomad_job, dict(jobspec=SPEC), c)
+    assert e.value.args[0]["msg"].startswith("evaluation ev1 could not place every allocation; deployment dep2 did not finish within 300 seconds")
+    assert e.value.args[0]["failed_tg_allocs"] == {"g": {"NodesExhausted": 1}} and e.value.args[0]["blocked_eval"] == "ev2"
+
+
+def test_initializing_deployment_is_waited_for(run):
+    c = client(deployments=dict(dep1=[deployment("dep1", "initializing"), deployment("dep1", "successful")]))
+    assert run(nomad_job, dict(jobspec=SPEC), c)["deployment"]["Status"] == "successful"
 
 
 def test_failed_deployment_fails(run):
-    c = client()
-    c.deployments.info.return_value = (Deployment(id="dep1", status="failed", status_description="unhealthy"), QueryMeta(last_index=2))
+    c = client(deployments=dict(dep1=[deployment("dep1", "failed")]))
     with pytest.raises(Fail) as e:
         run(nomad_job, dict(jobspec=SPEC), c)
-    assert "unhealthy" in e.value.args[0]["msg"]
+    assert "failed status" in e.value.args[0]["msg"] and "failed_tg_allocs" not in e.value.args[0]
 
 
 def test_no_wait(run):
@@ -126,6 +195,7 @@ def test_absent(run):
     assert result["changed"] is True and result["diff"] == dict(before=RUNNING.to_json(), after={})
     c.jobs.deregister.assert_called_once_with("web", purge=True)
     stopped = client(Job(id="web", stop=True))
+    stopped.jobs.deregister.return_value = ("ev2", WriteMeta())
     assert run(nomad_job, dict(name="web", state="absent"), stopped)["changed"] is False
     assert run(nomad_job, dict(name="web", state="absent", purge=True), stopped)["changed"] is True
     missing = mock.MagicMock()
