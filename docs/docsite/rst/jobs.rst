@@ -129,11 +129,11 @@ a blocked evaluation, which Nomad runs again when capacity changes, for example
 once an earlier allocation finishes stopping. When the registration has a
 deployment, the deployment decides: if Nomad places the allocations later and
 the deployment ends ``successful``, the task succeeds. When it has none, as for
-batch and system jobs or a job without an ``update`` block, the placement
+a batch job or a job without an ``update`` block, the placement
 failure fails the task at once. A failure that follows a placement failure
 carries ``failed_tg_allocs``.
 
-A service job that can never be placed therefore fails only at the timeout,
+A job with a deployment that can never be placed therefore fails only at the timeout,
 with the placement failure first in the message and ``failed_tg_allocs`` and
 ``blocked_eval`` in the result.
 

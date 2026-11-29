@@ -57,8 +57,8 @@ options:
       - Wait for the evaluation to complete and, when it names a deployment for this registration, for that deployment
         to reach a terminal status.
       - A deployment that does not end C(successful) fails the task. Allocations the evaluation could not place fail
-        it at once when the registration has no deployment, as for batch and system jobs or a job without an C(update)
-        block; otherwise the deployment decides, so a service job that can never be placed fails at O(timeout).
+        it at once when the registration has no deployment, as for a batch job or a job without an C(update) block;
+        otherwise the deployment decides, so a job that can never be placed fails at O(timeout).
       - Registering a periodic or parameterized job creates no evaluation, so there is nothing to wait for.
     type: bool
     default: true
@@ -261,10 +261,9 @@ def main():
         result["eval_id"] = resp.eval_id
         if p["wait"] and resp.eval_id:
             ev = wait_for_eval(module, client, resp.eval_id, deadline)
-            if ev.deployment_id:
-                dep, qm = client.deployments.info(ev.deployment_id)
-                if dep.job_spec_modify_index == resp.job_modify_index:
-                    result["deployment"] = wait_for_deployment(module, client, dep, qm.last_index, ev, deadline).to_json()
+            dep = read_or_none(lambda: client.deployments.info(ev.deployment_id)) if ev.deployment_id else None
+            if dep is not None and dep.job_spec_modify_index == resp.job_modify_index:
+                result["deployment"] = wait_for_deployment(module, client, dep, 0, ev, deadline).to_json()
             if ev.failed_tg_allocs and "deployment" not in result:
                 module.fail_json(msg="evaluation %s could not place every allocation" % ev.id, failed_tg_allocs=ev.failed_tg_allocs,
                                  blocked_eval=ev.blocked_eval)

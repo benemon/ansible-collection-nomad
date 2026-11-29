@@ -109,6 +109,23 @@ def test_placement_failure_without_a_deployment_fails_at_once(run):
     c.deployments.info.assert_not_called()
 
 
+def test_placement_failure_with_a_collected_deployment_fails_at_once(run):
+    c = client(evaluation=Evaluation(id="ev1", deployment_id="gone", **PLACEMENT_FAILED))
+    c.deployments.info.side_effect = UnexpectedResponseError(404)
+    with pytest.raises(Fail) as e:
+        run(nomad_job, dict(jobspec=SPEC), c)
+    assert "could not place" in e.value.args[0]["msg"] and "deployment" not in e.value.args[0]
+
+
+def test_deregistration_with_unplaced_allocations_fails(run):
+    c = client(RUNNING)
+    c.jobs.deregister.return_value = ("ev3", WriteMeta())
+    c.evaluations.info.side_effect = lambda eval_id, q=None: (Evaluation(id="ev3", **PLACEMENT_FAILED), QueryMeta(last_index=1))
+    with pytest.raises(Fail) as e:
+        run(nomad_job, dict(name="web", state="absent"), c)
+    assert "could not place" in e.value.args[0]["msg"] and e.value.args[0]["failed_tg_allocs"] == {"g": {"NodesExhausted": 1}}
+
+
 def test_placement_failure_with_a_deployment_for_another_version_fails_at_once(run):
     c = client(evaluation=Evaluation(id="ev1", deployment_id="dep9", **PLACEMENT_FAILED),
                deployments=dict(dep9=[deployment("dep9", "successful", spec_index=5)]))
