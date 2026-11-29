@@ -118,12 +118,24 @@ as a change.
 Waiting
 -------
 
-By default a registration waits. The module blocks on the evaluation the
-registration created until it completes, then, for a job that has a deployment,
-on the latest deployment until it reaches a terminal status. A deployment that
-ends anywhere other than ``successful`` fails the task, as does an evaluation
-whose allocations cannot all be placed; the failed deployment or the
-``FailedTGAllocs`` of the evaluation are in the failure result.
+By default a registration waits, as ``nomad job run`` does. The module blocks
+on the evaluation the registration created until it completes, then, when the
+evaluation names a deployment for this version of the job, on that deployment
+until it reaches a terminal status. A deployment that ends anywhere other than
+``successful`` fails the task, with the deployment in the failure result.
+
+An evaluation that cannot place every allocation reports ``FailedTGAllocs`` and
+a blocked evaluation, which Nomad runs again when capacity changes, for example
+once an earlier allocation finishes stopping. When the registration has a
+deployment, the deployment decides: if Nomad places the allocations later and
+the deployment ends ``successful``, the task succeeds. When it has none, as for
+batch and system jobs or a job without an ``update`` block, the placement
+failure fails the task at once. A failure that follows a placement failure
+carries ``failed_tg_allocs``.
+
+A service job that can never be placed therefore fails only at the timeout,
+with the placement failure first in the message and ``failed_tg_allocs`` and
+``blocked_eval`` in the result.
 
 :ansopt:`benemon.nomad.nomad_job#module:timeout` bounds the whole wait, 300
 seconds by default. With :ansopt:`benemon.nomad.nomad_job#module:wait=false`
