@@ -10,8 +10,9 @@ version_added: 0.2.0
 description:
   - Restart the tasks of a running allocation, send a signal to one of them, or stop the allocation, over the API and
     without connecting into the task.
-  - A restart and a signal always act and always report a change. A stop acts only on an allocation that is still
-    running; one that has finished, or does not exist, reports no change.
+  - A restart and a signal always act and always report a change.
+  - A stop acts on an allocation whose client status is not C(complete), C(failed) or C(lost). An allocation in one of
+    those statuses, or one that does not exist, reports no change.
 options:
   alloc_id:
     description: ID of the allocation, in full.
@@ -67,7 +68,7 @@ EXAMPLES = r"""
 
 RETURN = r"""
 allocation:
-  description: The allocation as the Nomad API returns it after the action, with the API's field names; absent when it does not exist.
+  description: The allocation as the Nomad API returns it after the action, with the API's field names; null when it does not exist.
   returned: always
   type: dict
 eval_id:

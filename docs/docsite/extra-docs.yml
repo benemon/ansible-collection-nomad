@@ -3,6 +3,7 @@ sections:
   - title: Guides
     toctree:
       - getting_started
+      - reference
       - jobs
       - secrets
       - inventory

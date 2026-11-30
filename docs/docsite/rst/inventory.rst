@@ -21,7 +21,7 @@ The plugin reads a file whose name ends in ``nomad.yml`` or ``nomad.yaml``:
 
 Connection options are the ones every plugin in the collection takes, with
 the same environment fallbacks; see
-:ref:`ansible_collections.benemon.nomad.docsite.getting_started`. The plugin
+:ref:`ansible_collections.benemon.nomad.docsite.reference`. The plugin
 is outside the action group and does not see ``module_defaults``.
 
 Host variables
@@ -132,7 +132,9 @@ Server members
    ``Addr`` is the Serf gossip address and ``Tags.rpc_addr`` the RPC
    advertise address. On a flat network they are the same; where the servers
    run in containers or pods they differ, and the RPC address is the routable
-   one.
+   one. The agent's
+   `advertise <https://developer.hashicorp.com/nomad/docs/configuration#advertise>`_
+   block sets both.
 
    .. code-block:: yaml
 
@@ -156,7 +158,12 @@ Client nodes
    ``node_detail: true`` the full document adds ``HostNetworks``, which holds
    the configured ranges rather than the node's address in them, and
    ``Attributes['unique.network.ip-address']``, which is the default-route
-   interface. A node reached on an interface the agent does not advertise is
+   interface. The client's
+   `host_network <https://developer.hashicorp.com/nomad/docs/configuration/client#host_network-block>`_
+   blocks configure the ranges in ``HostNetworks``. Nomad lists
+   ``unique.network.ip-address`` among the
+   `node attributes <https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation#node-attributes>`_.
+   A node reached on an interface the agent does not advertise is
    named instead, by the hostname the agent fingerprinted or by a ``meta``
    value set in the client configuration:
 
@@ -270,6 +277,9 @@ Caching
 The ``inventory_cache`` options apply. One run's reads are stored as the
 documents above and the next run builds the same hosts from them without
 touching the API, until the cache times out or ``--flush-cache`` is given.
+A change to ``clients``, ``servers``, ``allocations``, ``namespace``,
+``services`` or ``node_detail`` also reads from the API again, because the
+cached documents were read for the earlier options.
 
 .. code-block:: yaml
 

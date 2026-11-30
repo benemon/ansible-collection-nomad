@@ -4,10 +4,11 @@ Enterprise behaviour
 ====================
 
 The collection presents Community and Enterprise surfaces identically. There is
-no licence detection and no client-side check of the edition: a request the
-server will not serve fails the task through the same path as any other
+no licence detection and no client-side check of the edition. A request the
+server will not serve fails a module's task through the same path as any other
 refused request, with the server's message in ``msg`` and the HTTP status in
-``status_code``.
+``status_code``. The lookup, the inventory plugin and the connection plugin
+raise an error with the server's message and no ``status_code``.
 
 Which endpoints and fields are Enterprise is stated by the
 `Nomad API documentation <https://developer.hashicorp.com/nomad/api-docs>`_,
@@ -23,8 +24,10 @@ Endpoints
    :ansplugin:`benemon.nomad.nomad_sentinel_policy_info#module`.
    `Quotas <https://developer.hashicorp.com/nomad/api-docs/quotas>`_ and
    `Sentinel policies <https://developer.hashicorp.com/nomad/api-docs/sentinel-policies>`_
-   need the Governance and Policy module on the licence. Sentinel policies also
-   need ACLs enabled on the server.
+   need a licence that includes them. The
+   `Nomad Enterprise features <https://developer.hashicorp.com/nomad/docs/enterprise>`_
+   page names the licence module for each feature. Sentinel policies also need
+   ACLs enabled on the server.
 
 Fields on Community resources
    :ansopt:`benemon.nomad.nomad_namespace#module:quota`,
@@ -38,8 +41,11 @@ Fields on Community resources
 What a Community server answers
 -------------------------------
 
-The responses below are what Nomad Community 2.1.1 returns. The collection's
-integration tests assert them on the Community lane.
+The responses below were observed from Nomad Community at the release in
+`.nomad-version <https://github.com/benemon/ansible-collection-nomad/blob/main/.nomad-version>`_.
+On the Community lane, the integration tests assert the 501 status when a quota
+or a Sentinel policy is created. They assert that the namespace and node pool
+requests fail with a ``status_code``. They do not assert the messages.
 
 .. list-table::
    :header-rows: 1

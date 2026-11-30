@@ -44,13 +44,13 @@ The targets read ``nomad_enterprise`` from the lane and assert the Community
 responses listed in :ref:`ansible_collections.benemon.nomad.docsite.enterprise`
 on the Community lane. A target for an Enterprise surface must pass on both.
 
-CI runs sanity, units and integration on the oldest and newest supported
-ansible-core. It downloads both editions of Nomad and runs the Enterprise lane
+CI runs sanity on the newest supported ansible-core, and units and integration
+on the oldest and newest. It downloads both editions of Nomad and runs the Enterprise lane
 when the ``NOMAD_LICENCE`` repository secret is set, so a fork without the
 secret runs the Community lane and stays green.
 
-``.nomad-version`` pins the newest Nomad release for CI; a green ``main`` is
-the compatibility claim for that release. The ``compat`` workflow runs weekly
+``.nomad-version`` pins the newest Nomad release, and CI installs that release
+for the integration tests. The ``compat`` workflow runs weekly
 against what moves: it builds Nomad from upstream main for the Community lane
 and takes the newest Enterprise release, which has no public source, with
 nomadpy as PyPI serves it. A failure opens an issue labelled ``compat``, or
@@ -95,5 +95,6 @@ Releases
 
 A release is a tag ``v<version>`` matching ``version`` in ``galaxy.yml``. The
 release workflow refuses a tag that does not match, requires a green test run
-for the tagged commit, builds the collection, publishes it to Ansible Galaxy and
-creates the GitHub release.
+for the tagged commit, builds the collection, publishes it to Ansible Galaxy with
+the ``ANSIBLE_GALAXY_API_KEY`` repository secret, and creates the GitHub
+release.
