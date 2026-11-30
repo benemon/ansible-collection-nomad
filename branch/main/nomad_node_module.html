@@ -188,7 +188,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <ul class="simple">
 <li><p>Mark a client node eligible or ineligible for scheduling, start a drain, or stop one.</p></li>
 <li><p>The node’s current drain flag and eligibility are compared to the options; nothing is written when they already match.</p></li>
-<li><p>A drain that has finished leaves the node ineligible with the drain flag off, so asking for <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-module-parameter-drain"><span class="std std-ref"><span class="pre">drain=true</span></span></a></code> again starts a new drain.</p></li>
+<li><p><code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-module-parameter-drain"><span class="std std-ref"><span class="pre">drain=true</span></span></a></code> is met by a node that is draining, or by one that is ineligible and whose last drain completed. A node made eligible since its drain, or whose last drain was canceled, is drained again.</p></li>
 </ul>
 </section>
 <section id="requirements">
@@ -260,7 +260,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="parameter-drain"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-module-parameter-drain"><strong>drain</strong></p>
 <a class="ansibleOptionLink" href="#parameter-drain" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>Whether the node should be draining. Starting a drain also marks the node ineligible.</p>
+<td><div class="ansible-option-cell"><p>Whether the node should be drained. Starting a drain also marks the node ineligible.</p>
 <p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
 <ul class="simple">
 <li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">false</span></code></p></li>

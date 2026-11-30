@@ -189,6 +189,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <li><p>Restart the tasks of a running allocation, send a signal to one of them, or stop the allocation, over the API and without connecting into the task.</p></li>
 <li><p>A restart and a signal always act and always report a change.</p></li>
 <li><p>A stop acts on an allocation whose client status is not <code class="docutils literal notranslate"><span class="pre">complete</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code> or <code class="docutils literal notranslate"><span class="pre">lost</span></code>. An allocation in one of those statuses, or one that does not exist, reports no change.</p></li>
+<li><p>A stop returns the allocation before and after it as the diff. A restart and a signal return no diff.</p></li>
 </ul>
 </section>
 <section id="requirements">
