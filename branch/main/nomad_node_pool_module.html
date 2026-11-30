@@ -215,6 +215,153 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue"><strong>batch_queue</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-cell"><p>Batch job queue for the pool. Experimental in Nomad 2.1; Community and Enterprise.</p>
+<p>Left out, the pool’s queue is kept as it is. Set, the queue is replaced as a whole, so a sub-option left out is sent as zero rather than kept.</p>
+<p>The built-in pools <code class="ansible-value docutils literal notranslate"><span class="pre">default</span></code> and <code class="ansible-value docutils literal notranslate"><span class="pre">all</span></code> cannot have a queue; Nomad refuses the write.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/constraint_timeout"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-constraint-timeout"><strong>constraint_timeout</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/constraint_timeout" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>How long the queue waits on a job whose evaluation is blocked by a constraint failure, counted from when the blocked evaluation was created, as a Nomad duration such as <code class="ansible-value docutils literal notranslate"><span class="pre">5m</span></code>. Zero waits without limit.</p>
+<p>Not valid with <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-type"><span class="std std-ref"><span class="pre">batch_queue.type=none</span></span></a></code>.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority"><strong>dynamic_priority</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Priority settings. Required with <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-type"><span class="std std-ref"><span class="pre">batch_queue.type=dynamic_priority</span></span></a></code> and valid only with it.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/age"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-age"><strong>age</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/age" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Priority gained by waiting.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/age/max"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-age-max"><strong>max</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/age/max" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Age at which a job gains the full <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-age-weight"><span class="std std-ref"><span class="pre">batch_queue.dynamic_priority.age.weight</span></span></a></strong></code>, as a Nomad duration.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/age/weight"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-age-weight"><strong>weight</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/age/weight" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Weight of a job’s age.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/calc_interval"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-calc-interval"><strong>calc_interval</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/calc_interval" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>How often priorities are recalculated, as a Nomad duration. Nomad’s default, <code class="ansible-value docutils literal notranslate"><span class="pre">30s</span></code>, when left out.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/job_size"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size"><strong>job_size</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/job_size" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Extra priority for jobs that ask for fewer resources.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/job_size/cpu_max"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size-cpu-max"><strong>cpu_max</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/job_size/cpu_max" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Total CPU the job asks for (each task’s CPU times its group’s count), in MHz, at or above which the job gets none of the CPU weight. Below it, the job’s share of the weight grows linearly as the ask shrinks.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/job_size/cpu_weight"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size-cpu-weight"><strong>cpu_weight</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/job_size/cpu_weight" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Weight of a job’s CPU ask. Nomad requires <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size-cpu-max"><span class="std std-ref"><span class="pre">batch_queue.dynamic_priority.job_size.cpu_max</span></span></a></strong></code> when it is above zero.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/job_size/memory_max"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size-memory-max"><strong>memory_max</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/job_size/memory_max" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Total memory the job asks for (each task’s memory times its group’s count), in MB, at or above which the job gets none of the memory weight. Below it, the job’s share of the weight grows linearly as the ask shrinks.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/job_size/memory_weight"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size-memory-weight"><strong>memory_weight</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/job_size/memory_weight" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Weight of a job’s memory ask. Nomad requires <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-job-size-memory-max"><span class="std std-ref"><span class="pre">batch_queue.dynamic_priority.job_size.memory_max</span></span></a></strong></code> when it is above zero.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/tenant_fairshare"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare"><strong>tenant_fairshare</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/tenant_fairshare" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span> / <span class="ansible-option-required">required</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Fair share of resources between tenants.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/tenant_fairshare/cpu_weight"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare-cpu-weight"><strong>cpu_weight</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/tenant_fairshare/cpu_weight" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Weight of a tenant’s CPU usage.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/tenant_fairshare/exclude_alloc_statuses"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare-exclude-alloc-statuses"><strong>exclude_alloc_statuses</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/tenant_fairshare/exclude_alloc_statuses" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Allocation client statuses left out of a tenant’s usage.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/tenant_fairshare/memory_weight"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare-memory-weight"><strong>memory_weight</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/tenant_fairshare/memory_weight" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">integer</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Weight of a tenant’s memory usage.</p>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/tenant_fairshare/metadata_key"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare-metadata-key"><strong>metadata_key</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/tenant_fairshare/metadata_key" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Job metadata key that names the tenant. Required with <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare-tenant-type"><span class="std std-ref"><span class="pre">batch_queue.dynamic_priority.tenant_fairshare.tenant_type=metadata</span></span></a></code>.</p>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/dynamic_priority/tenant_fairshare/tenant_type"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority-tenant-fairshare-tenant-type"><strong>tenant_type</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/dynamic_priority/tenant_fairshare/tenant_type" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>What identifies a tenant.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;namespace&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;metadata&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<div class="ansibleOptionAnchor" id="parameter-batch_queue/type"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-type"><strong>type</strong></p>
+<a class="ansibleOptionLink" href="#parameter-batch_queue/type" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
+</div></td>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p><code class="ansible-value docutils literal notranslate"><span class="pre">fifo</span></code> queues jobs in submission order, <code class="ansible-value docutils literal notranslate"><span class="pre">dynamic_priority</span></code> orders them by <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-batch-queue-dynamic-priority"><span class="std std-ref"><span class="pre">batch_queue.dynamic_priority</span></span></a></strong></code>, and <code class="ansible-value docutils literal notranslate"><span class="pre">none</span></code> removes the queue.</p>
+<p class="ansible-option-line"><strong class="ansible-option-choices">Choices:</strong></p>
+<ul class="simple">
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;fifo&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;dynamic_priority&quot;</span></code></p></li>
+<li><p><code class="ansible-option-choices-entry docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></li>
+</ul>
+</div></td>
+</tr>
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-ca_cert"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-ca-cert"><strong>ca_cert</strong></p>
 <a class="ansibleOptionLink" href="#parameter-ca_cert" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">path</span></p>
 </div></td>
@@ -222,7 +369,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <p>Falls back to <a class="reference internal" href="environment_variables.html#envvar-NOMAD_CACERT"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CACERT</span></code></a>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-ca_path"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-ca-path"><strong>ca_path</strong></p>
 <a class="ansibleOptionLink" href="#parameter-ca_path" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">path</span></p>
 </div></td>
@@ -230,7 +377,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <p>Falls back to <a class="reference internal" href="environment_variables.html#envvar-NOMAD_CAPATH"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CAPATH</span></code></a>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_cert"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-client-cert"><strong>client_cert</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_cert" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">path</span></p>
 </div></td>
@@ -238,7 +385,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <p>Falls back to <a class="reference internal" href="environment_variables.html#envvar-NOMAD_CLIENT_CERT"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CLIENT_CERT</span></code></a>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-client_key"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-client-key"><strong>client_key</strong></p>
 <a class="ansibleOptionLink" href="#parameter-client_key" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">path</span></p>
 </div></td>
@@ -246,35 +393,35 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <p>Falls back to <a class="reference internal" href="environment_variables.html#envvar-NOMAD_CLIENT_KEY"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CLIENT_KEY</span></code></a>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-description"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-description"><strong>description</strong></p>
 <a class="ansibleOptionLink" href="#parameter-description" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Description of the node pool.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-meta"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-meta"><strong>meta</strong></p>
 <a class="ansibleOptionLink" href="#parameter-meta" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Arbitrary key-value metadata.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-name"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-name"><strong>name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Name of the node pool.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-node_identity_ttl"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-node-identity-ttl"><strong>node_identity_ttl</strong></p>
 <a class="ansibleOptionLink" href="#parameter-node_identity_ttl" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Lifetime of the identities issued to nodes in the pool, as a Nomad duration such as <code class="ansible-value docutils literal notranslate"><span class="pre">24h</span></code> or <code class="ansible-value docutils literal notranslate"><span class="pre">30m</span></code>.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-region"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-region"><strong>region</strong></p>
 <a class="ansibleOptionLink" href="#parameter-region" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -282,14 +429,14 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <p>Falls back to <a class="reference internal" href="environment_variables.html#envvar-NOMAD_REGION"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_REGION</span></code></a>, then the region of the server answering.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-scheduler_configuration"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-scheduler-configuration"><strong>scheduler_configuration</strong></p>
 <a class="ansibleOptionLink" href="#parameter-scheduler_configuration" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
 </div></td>
 <td><div class="ansible-option-cell"><p>Scheduler settings for the pool. Enterprise.</p>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-scheduler_configuration/memory_oversubscription_enabled"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-scheduler-configuration-memory-oversubscription-enabled"><strong>memory_oversubscription_enabled</strong></p>
 <a class="ansibleOptionLink" href="#parameter-scheduler_configuration/memory_oversubscription_enabled" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -301,7 +448,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-scheduler_configuration/scheduler_algorithm"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-scheduler-configuration-scheduler-algorithm"><strong>scheduler_algorithm</strong></p>
 <a class="ansibleOptionLink" href="#parameter-scheduler_configuration/scheduler_algorithm" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -313,7 +460,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-skip_verify"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-skip-verify"><strong>skip_verify</strong></p>
 <a class="ansibleOptionLink" href="#parameter-skip_verify" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">boolean</span></p>
 </div></td>
@@ -326,7 +473,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </ul>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-state"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-state"><strong>state</strong></p>
 <a class="ansibleOptionLink" href="#parameter-state" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -338,7 +485,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </ul>
 </div></td>
 </tr>
-<tr class="row-odd"><td><div class="ansible-option-cell">
+<tr class="row-even"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-tls_server_name"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-tls-server-name"><strong>tls_server_name</strong></p>
 <a class="ansibleOptionLink" href="#parameter-tls_server_name" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -346,7 +493,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <p>Falls back to <a class="reference internal" href="environment_variables.html#envvar-NOMAD_TLS_SERVER_NAME"><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_TLS_SERVER_NAME</span></code></a>.</p>
 </div></td>
 </tr>
-<tr class="row-even"><td><div class="ansible-option-cell">
+<tr class="row-odd"><td><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-token"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-token"><strong>token</strong></p>
 <a class="ansibleOptionLink" href="#parameter-token" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
 </div></td>
@@ -383,6 +530,33 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <span class="w">    </span><span class="nt">scheduler_configuration</span><span class="p">:</span>
 <span class="w">      </span><span class="nt">scheduler_algorithm</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">spread</span>
 
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Queue batch jobs in submission order</span>
+<span class="w">  </span><span class="nt">benemon.nomad.nomad_node_pool</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">batch</span>
+<span class="w">    </span><span class="nt">batch_queue</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fifo</span>
+<span class="w">      </span><span class="nt">constraint_timeout</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">5m</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Order queued batch jobs by tenant fair share and age</span>
+<span class="w">  </span><span class="nt">benemon.nomad.nomad_node_pool</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">batch</span>
+<span class="w">    </span><span class="nt">batch_queue</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dynamic_priority</span>
+<span class="w">      </span><span class="nt">dynamic_priority</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">tenant_fairshare</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">tenant_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">namespace</span>
+<span class="w">          </span><span class="nt">cpu_weight</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2</span>
+<span class="w">          </span><span class="nt">memory_weight</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">        </span><span class="nt">age</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">weight</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span>
+<span class="w">          </span><span class="nt">max</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1h</span>
+
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Remove the pool's batch queue</span>
+<span class="w">  </span><span class="nt">benemon.nomad.nomad_node_pool</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">batch</span>
+<span class="w">    </span><span class="nt">batch_queue</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">none</span>
+
 <span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Delete the node pool</span>
 <span class="w">  </span><span class="nt">benemon.nomad.nomad_node_pool</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">gpu</span>
@@ -406,7 +580,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </div></td>
 <td><div class="ansible-option-cell"><p>The node pool as the Nomad API returns it, with the API’s field names.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> when <code class="ansible-option-value docutils literal notranslate"><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-node-pool-module-parameter-state"><span class="std std-ref"><span class="pre">state=present</span></span></a></code></p>
-<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">{&quot;CreateIndex&quot;:</span> <span class="pre">12,</span> <span class="pre">&quot;Description&quot;:</span> <span class="pre">&quot;GPU</span> <span class="pre">nodes&quot;,</span> <span class="pre">&quot;Meta&quot;:</span> <span class="pre">{&quot;tier&quot;:</span> <span class="pre">&quot;compute&quot;},</span> <span class="pre">&quot;ModifyIndex&quot;:</span> <span class="pre">12,</span> <span class="pre">&quot;Name&quot;:</span> <span class="pre">&quot;gpu&quot;,</span> <span class="pre">&quot;NodeIdentityTTL&quot;:</span> <span class="pre">&quot;12h0m0s&quot;,</span> <span class="pre">&quot;SchedulerConfiguration&quot;:</span> <span class="pre">null}</span></code></p>
+<p class="ansible-option-line ansible-option-sample"><strong class="ansible-option-sample-bold">Sample:</strong> <code class="ansible-option-sample docutils literal notranslate"><span class="pre">{&quot;BatchQueueConfig&quot;:</span> <span class="pre">{&quot;ConstraintTimeout&quot;:</span> <span class="pre">300000000000,</span> <span class="pre">&quot;DynamicPriority&quot;:</span> <span class="pre">null,</span> <span class="pre">&quot;Fifo&quot;:</span> <span class="pre">{}},</span> <span class="pre">&quot;CreateIndex&quot;:</span> <span class="pre">12,</span> <span class="pre">&quot;Description&quot;:</span> <span class="pre">&quot;GPU</span> <span class="pre">nodes&quot;,</span> <span class="pre">&quot;Meta&quot;:</span> <span class="pre">{&quot;tier&quot;:</span> <span class="pre">&quot;compute&quot;},</span> <span class="pre">&quot;ModifyIndex&quot;:</span> <span class="pre">12,</span> <span class="pre">&quot;Name&quot;:</span> <span class="pre">&quot;gpu&quot;,</span> <span class="pre">&quot;NodeIdentityTTL&quot;:</span> <span class="pre">&quot;12h0m0s&quot;,</span> <span class="pre">&quot;SchedulerConfiguration&quot;:</span> <span class="pre">null}</span></code></p>
 </div></td>
 </tr>
 </tbody>
