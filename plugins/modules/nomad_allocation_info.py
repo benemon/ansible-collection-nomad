@@ -111,12 +111,16 @@ def main():
                 frames = client.alloc_fs.logs(p["alloc_id"], False, p["task"], p["log_type"], "start", 0)
                 result["logs"] = b"".join(f.data_bytes for f in frames).decode(errors="replace")
         else:
-            filters = []
             if p["job"]:
-                filters.append("JobID == %s" % json.dumps(p["job"]))
-            if p["node_id"]:
-                filters.append("NodeID == %s" % json.dumps(p["node_id"]))
-            allocations = client.allocations.list(QueryOptions(filter=" and ".join(filters)))[0]
+                # A job ID can hold characters a filter expression cannot quote, such as ", so the job's own endpoint
+                # reads it from the escaped URL path; that endpoint ignores a filter, so the node is narrowed here.
+                allocations = client.jobs.allocations(p["job"], all_allocs=True)[0]
+                if p["node_id"]:
+                    allocations = [a for a in allocations if a.node_id == p["node_id"]]
+            elif p["node_id"]:
+                allocations = client.allocations.list(QueryOptions(filter="NodeID == %s" % json.dumps(p["node_id"])))[0]
+            else:
+                allocations = client.allocations.list()[0]
     module.exit_json(allocations=[a.to_json() for a in allocations], **result)
 
 
