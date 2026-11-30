@@ -58,6 +58,78 @@
           - quota is failed
           - quota.status_code is defined
 
+    - name: PROBE allowed and denied together (spike, acn-i50.10)
+      when: nomad_enterprise
+      block:
+        - name: PROBE node_pool allowed and denied together
+          benemon.nomad.nomad_namespace:
+            name: probe-nodepool
+            node_pool_configuration:
+              allowed: [default]
+              denied: [other]
+          register: probe_node_pool
+          ignore_errors: true
+
+        - name: PROBE node_pool read back
+          benemon.nomad.nomad_namespace_info:
+            name: probe-nodepool
+          register: probe_node_pool_read
+
+        - name: PROBE node_pool result
+          ansible.builtin.debug:
+            msg: "PROBE node_pool: failed={{ probe_node_pool.failed | default(false) }} status={{ probe_node_pool.status_code | default('-') }} msg={{ probe_node_pool.msg | default('-') }} stored={{ (probe_node_pool_read.namespaces[0] | default({})).NodePoolConfiguration | default('absent') }}"
+
+        - name: PROBE node_pool clean up
+          benemon.nomad.nomad_namespace:
+            name: probe-nodepool
+            state: absent
+
+        - name: PROBE vault allowed and denied together
+          benemon.nomad.nomad_namespace:
+            name: probe-vault
+            vault_configuration:
+              allowed: [default]
+              denied: [other]
+          register: probe_vault
+          ignore_errors: true
+
+        - name: PROBE vault read back
+          benemon.nomad.nomad_namespace_info:
+            name: probe-vault
+          register: probe_vault_read
+
+        - name: PROBE vault result
+          ansible.builtin.debug:
+            msg: "PROBE vault: failed={{ probe_vault.failed | default(false) }} status={{ probe_vault.status_code | default('-') }} msg={{ probe_vault.msg | default('-') }} stored={{ (probe_vault_read.namespaces[0] | default({})).VaultConfiguration | default('absent') }}"
+
+        - name: PROBE vault clean up
+          benemon.nomad.nomad_namespace:
+            name: probe-vault
+            state: absent
+
+        - name: PROBE consul allowed and denied together
+          benemon.nomad.nomad_namespace:
+            name: probe-consul
+            consul_configuration:
+              allowed: [default]
+              denied: [other]
+          register: probe_consul
+          ignore_errors: true
+
+        - name: PROBE consul read back
+          benemon.nomad.nomad_namespace_info:
+            name: probe-consul
+          register: probe_consul_read
+
+        - name: PROBE consul result
+          ansible.builtin.debug:
+            msg: "PROBE consul: failed={{ probe_consul.failed | default(false) }} status={{ probe_consul.status_code | default('-') }} msg={{ probe_consul.msg | default('-') }} stored={{ (probe_consul_read.namespaces[0] | default({})).ConsulConfiguration | default('absent') }}"
+
+        - name: PROBE consul clean up
+          benemon.nomad.nomad_namespace:
+            name: probe-consul
+            state: absent
+
     - name: Enterprise fields on the Enterprise lane
       when: nomad_enterprise
       block:
