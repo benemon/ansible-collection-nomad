@@ -79,6 +79,172 @@
           - scheduler.node_pool.Description == 'GPU nodes'
       when: nomad_enterprise
 
+    - name: Batch queue on a dedicated pool
+      block:
+        - name: A FIFO queue with a constraint timeout
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: fifo
+              constraint_timeout: 5m
+          register: fifo
+
+        - name: The same FIFO queue again
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: fifo
+              constraint_timeout: 5m
+          register: fifo_again
+
+        - ansible.builtin.assert:
+            that:
+              - fifo is changed
+              - fifo.node_pool.BatchQueueConfig.Fifo == {}
+              - fifo.node_pool.BatchQueueConfig.DynamicPriority is none
+              - fifo.node_pool.BatchQueueConfig.ConstraintTimeout == 300000000000
+              - fifo_again is not changed
+
+        - name: Dynamic priority by namespace, calc_interval left to Nomad
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: dynamic_priority
+              dynamic_priority:
+                tenant_fairshare:
+                  tenant_type: namespace
+          register: dynamic
+
+        - name: The same dynamic priority again
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: dynamic_priority
+              dynamic_priority:
+                tenant_fairshare:
+                  tenant_type: namespace
+          register: dynamic_again
+
+        - ansible.builtin.assert:
+            that:
+              - dynamic is changed
+              - dynamic.node_pool.BatchQueueConfig.Fifo is none
+              - dynamic.node_pool.BatchQueueConfig.DynamicPriority.CalcInterval == 30000000000
+              - dynamic_again is not changed
+
+        - name: Dynamic priority with every setting
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue: &full
+              type: dynamic_priority
+              dynamic_priority:
+                calc_interval: 1m
+                tenant_fairshare:
+                  tenant_type: namespace
+                  cpu_weight: 2
+                  memory_weight: 1
+                  exclude_alloc_statuses: [complete]
+                age:
+                  weight: 1
+                  max: 1h
+                job_size:
+                  cpu_weight: 1
+                  cpu_max: 4000
+          register: full
+
+        - name: Every setting again
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue: *full
+          register: full_again
+
+        - ansible.builtin.assert:
+            that:
+              - full is changed
+              - full.node_pool.BatchQueueConfig.DynamicPriority.CalcInterval == 60000000000
+              - full.node_pool.BatchQueueConfig.DynamicPriority.TenantFairshare.TenantType == 'namespace'
+              - full.node_pool.BatchQueueConfig.DynamicPriority.TenantFairshare.CpuWeight == 2
+              - full.node_pool.BatchQueueConfig.DynamicPriority.TenantFairshare.MemoryWeight == 1
+              - full.node_pool.BatchQueueConfig.DynamicPriority.Age.Weight == 1
+              - full.node_pool.BatchQueueConfig.DynamicPriority.JobSize.CpuWeight == 1
+              - full.node_pool.BatchQueueConfig.DynamicPriority.TenantFairshare.ExcludeAllocStatuses == ['complete']
+              - full.node_pool.BatchQueueConfig.DynamicPriority.Age.Max == 3600000000000
+              - full.node_pool.BatchQueueConfig.DynamicPriority.JobSize.CpuMax == 4000
+              - full_again is not changed
+
+        - name: Change only the description
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            description: Batch jobs
+          register: described
+
+        - ansible.builtin.assert:
+            that:
+              - described is changed
+              - described.node_pool.BatchQueueConfig == full.node_pool.BatchQueueConfig
+
+        - name: Back to FIFO
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: fifo
+          register: back
+
+        - name: Remove the queue in check mode
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: none
+          check_mode: true
+          register: remove_checked
+
+        - name: A setting the removal cannot use
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: none
+              constraint_timeout: 5m
+          register: mismatch
+          ignore_errors: true
+
+        - name: Read the queue back
+          benemon.nomad.nomad_node_pool_info:
+            name: batchq
+          register: still_queued
+
+        - ansible.builtin.assert:
+            that:
+              - back is changed
+              - remove_checked is changed
+              - mismatch is failed
+              - "'cannot be used with batch_queue.type none' in mismatch.msg"
+              - still_queued.node_pools[0].BatchQueueConfig == back.node_pool.BatchQueueConfig
+
+        - name: Remove the queue
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: none
+          register: removed
+
+        - name: Remove it again
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            batch_queue:
+              type: none
+          register: removed_again
+
+        - ansible.builtin.assert:
+            that:
+              - removed is changed
+              - removed.node_pool.BatchQueueConfig is none
+              - removed_again is not changed
+      always:
+        - name: Delete the batch queue pool
+          benemon.nomad.nomad_node_pool:
+            name: batchq
+            state: absent
+
     - name: Delete the node pool
       benemon.nomad.nomad_node_pool:
         name: gpu
