@@ -74,10 +74,10 @@ In every form the document must carry an ``ID``, so
 :ansopt:`benemon.nomad.nomad_job#module:name` is not set with a specification.
 The same rule holds for :ansopt:`benemon.nomad.nomad_job#module:namespace` and
 :ansopt:`benemon.nomad.nomad_job#module:region`: a value is given either on the
-module or in the specification, and the task fails when both carry one. Nothing
-is overridden and nothing is ignored. A document read back from the API carries
-all three, so a round trip is registered without those options; a specification
-meant to be registered under several names or namespaces is a template.
+module or in the specification, and the task fails when both carry one. A
+document read back from the API carries all three, so a round trip is
+registered without those options. To register one specification under several
+names or namespaces, render it from a template.
 
 HCL variables
 -------------
@@ -87,7 +87,7 @@ An HCL specification may declare ``variable`` blocks and use them as
 :ansopt:`benemon.nomad.nomad_job#module:hcl_variables`, which the module
 passes to the server's parse endpoint; a variable with no default must be
 supplied there. The option is for HCL input only, and the task fails when it
-is given with a document, so a value is never silently ignored.
+is given with a document.
 
 .. code-block:: yaml
 
@@ -98,8 +98,8 @@ is given with a document, so a value is never silently ignored.
          count: 3
          image: nginx:1.27
 
-Values are strings, numbers, booleans or lists of those. A specification
-that needs more structure than that is a template.
+Values are strings, numbers, booleans or lists of those. For values with
+more structure, render the specification from a template.
 
 Change detection and diff
 -------------------------
@@ -121,21 +121,40 @@ Waiting
 By default a registration waits, as ``nomad job run`` does. The module blocks
 on the evaluation the registration created until it completes, then, when the
 evaluation names a deployment for this version of the job, on that deployment
-until it reaches a terminal status. A deployment that ends anywhere other than
-``successful`` fails the task, with the deployment in the failure result.
+until it reaches a terminal status. A batch job or a job without an
+``update`` block has no deployment.
 
 An evaluation that cannot place every allocation reports ``FailedTGAllocs`` and
-a blocked evaluation, which Nomad runs again when capacity changes, for example
-once an earlier allocation finishes stopping. When the registration has a
-deployment, the deployment decides: if Nomad places the allocations later and
-the deployment ends ``successful``, the task succeeds. When it has none, as for
-a batch job or a job without an ``update`` block, the placement
-failure fails the task at once. A failure that follows a placement failure
-carries ``failed_tg_allocs``.
+a blocked evaluation. Nomad runs the blocked evaluation again when capacity
+changes, for example once an earlier allocation finishes stopping. When the
+registration has a deployment, the deployment decides the outcome.
 
-A job with a deployment that can never be placed therefore fails only at the timeout,
-with the placement failure first in the message and ``failed_tg_allocs`` and
-``blocked_eval`` in the result.
+.. list-table::
+   :header-rows: 1
+
+   * - Case
+     - Task result
+     - Returned
+   * - No deployment, every allocation placed
+     - succeeds
+     - ``job``, ``eval_id``
+   * - No deployment, the evaluation cannot place every allocation
+     - fails at once
+     - ``failed_tg_allocs``, ``blocked_eval``
+   * - The deployment ends ``successful``
+     - succeeds
+     - ``job``, ``eval_id``, ``deployment``
+   * - The evaluation cannot place every allocation, Nomad places them later
+       from the blocked evaluation, and the deployment ends ``successful``
+     - succeeds
+     - ``job``, ``eval_id``, ``deployment``
+   * - The deployment ends in any status other than ``successful``
+     - fails
+     - ``deployment``; ``failed_tg_allocs`` as well after a placement failure
+   * - The deployment does not finish within the timeout
+     - fails at the timeout
+     - ``deployment``; after a placement failure, ``failed_tg_allocs`` and
+       ``blocked_eval`` as well, with the placement failure first in ``msg``
 
 :ansopt:`benemon.nomad.nomad_job#module:timeout` bounds the whole wait, 300
 seconds by default. With :ansopt:`benemon.nomad.nomad_job#module:wait=false`

@@ -6,16 +6,39 @@ Running tasks inside allocations
 :ansplugin:`benemon.nomad.nomad_exec#connection` runs a play's tasks inside a
 task of a running allocation, over the
 `allocation exec API <https://developer.hashicorp.com/nomad/api-docs/allocations#exec-allocation>`_
-that ``nomad alloc exec`` uses. Nothing is installed in the task and no port
-is opened: each command travels through the Nomad server to the client node
-and into the task.
+that ``nomad alloc exec`` uses. Each command travels through the Nomad server
+to the client node and into the task.
 
-The plugin needs nomadpy with its ``exec`` extra, which installs the
-``websockets`` package:
+Prerequisites
+-------------
 
-.. code-block:: console
+- nomadpy with its ``exec`` extra, which installs the ``websockets`` package:
 
-   pip install 'nomadpy[exec]'
+  .. code-block:: console
+
+     pip install 'nomadpy[exec]'
+
+- A token whose ACL policy grants ``alloc-exec`` on the allocation's
+  namespace. Tasks on the ``raw_exec`` driver need ``alloc-node-exec`` as
+  well. Nomad's `ACL policy reference <https://developer.hashicorp.com/nomad/docs/other-specifications/acl-policy#namespace-rules>`_
+  defines both capabilities.
+
+.. note::
+
+   Commands run as the task's user. ``become`` is not supported.
+
+.. warning::
+
+   Modules can fail to run in tasks on the podman driver. A module's payload
+   reaches the interpreter over stdin, and so does a file sent to ``cat``, so
+   modules need the exec session to deliver the end of stdin. With Nomad
+   Enterprise 2.0.4 and Podman 5.8.2, an exec session into a podman task
+   delivers the data but never its end
+   (`issue 17 <https://github.com/benemon/ansible-collection-nomad/issues/17>`_).
+   A module there waits until ``ansible_nomad_exec_timeout`` runs out. When
+   the timeout is unset, it waits indefinitely. Only ``raw`` works in such a
+   task. Turning pipelining off does not help, because files travel over
+   stdin too. Other versions are not tested.
 
 Hosts
 -----
@@ -37,7 +60,7 @@ A host is one allocation and one task in it. Two variables name them:
 The connection options are the same as everywhere else in the collection,
 as ``ansible_nomad_address``, ``ansible_nomad_token`` and so on, with the
 same environment fallbacks; see
-:ref:`ansible_collections.benemon.nomad.docsite.getting_started`.
+:ref:`ansible_collections.benemon.nomad.docsite.reference`.
 
 The :ansplugin:`benemon.nomad.nomad#inventory` inventory plugin sets the
 allocation ID and namespace on every allocation host, so a play over its
@@ -76,29 +99,15 @@ POSIX shell and ``cat``. Modules need Python in the task, found through
 ``ansible_python_interpreter`` as on any host; raw commands and ``raw`` do
 not.
 
-Modules also need the exec session to deliver the end of stdin. A module's
-payload reaches the interpreter over stdin, and so does a file sent to
-``cat``. Tasks on the podman driver receive the data but never its end, so
-a module there waits until ``ansible_nomad_exec_timeout`` runs out, and
-indefinitely when it is unset. Only ``raw`` works in a podman task.
-Turning pipelining off does not help, because files travel over stdin too.
-
-Commands run as the task's user. ``become`` is not supported.
-
 ``ansible_nomad_exec_timeout`` bounds, in seconds, the wait for the exec
 connection to open and for each frame of output. Unset, a wait has no bound.
-
-The ACL policy of the token needs ``alloc-exec`` on the namespace, and
-``alloc-node-exec`` as well for tasks on the ``raw_exec`` driver.
 
 Acting on an allocation from outside
 ------------------------------------
 
-What Nomad can do to an allocation without a command running inside it is
-restart, signal and stop, and reading its logs.
-:ansplugin:`benemon.nomad.nomad_allocation#module` does the first three
-over the API, and :ansplugin:`benemon.nomad.nomad_allocation_info#module`
-reads allocations by ID, job or node and returns a task's stdout or stderr.
+:ansplugin:`benemon.nomad.nomad_allocation#module` restarts, signals or stops
+an allocation over the API. :ansplugin:`benemon.nomad.nomad_allocation_info#module`
+reads allocations by ID, job or node, and returns a task's stdout or stderr.
 
 .. code-block:: yaml
 
@@ -116,6 +125,7 @@ reads allocations by ID, job or node and returns a task's stdout or stderr.
      loop_control:
        label: "{{ item.Name }}"
 
-A restart and a signal always act and always report a change; a stop acts
-only on an allocation that is still running, and waits for it to finish by
-default.
+A restart and a signal always act and always report a change. A stop acts on
+an allocation whose client status is not yet ``complete``, ``failed`` or
+``lost``, and reports no change otherwise. By default a stop waits for the
+allocation to reach one of those statuses.

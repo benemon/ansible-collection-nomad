@@ -6,7 +6,6 @@ Secrets
 Two resources carry secret material: the items of a
 `Nomad variable <https://developer.hashicorp.com/nomad/docs/concepts/variables>`_
 and the secret of an `ACL token <https://developer.hashicorp.com/nomad/docs/secure/acl>`_.
-This page states where each one appears in a play's output.
 
 Variables
 ---------
@@ -36,9 +35,13 @@ showing what they hold.
 
 :ansplugin:`benemon.nomad.nomad_variable_info#module` returns the items of one
 variable when :ansopt:`benemon.nomad.nomad_variable_info#module:path` is set,
-and metadata stubs without items when listing. A registered result of a read by
-path holds the values and is not masked, so treat such a task as it would be
-treated with any other secret in a registered variable.
+and metadata stubs without items when listing.
+
+.. warning::
+
+   The result of a read by path holds the values unmasked. Set ``no_log`` on
+   such a task, and register its result only when a later task needs the
+   values.
 
 The lookup
 ----------
@@ -74,7 +77,8 @@ ACL tokens
    The Nomad API returns a token's ``SecretID`` in every full token document,
    and the modules pass it on unchanged: the
    :ansretval:`benemon.nomad.nomad_acl_token#module:token` of every
-   :ansplugin:`benemon.nomad.nomad_acl_token#module` run, and the
+   :ansplugin:`benemon.nomad.nomad_acl_token#module` run that finds or creates
+   the token, and the
    :ansretval:`benemon.nomad.nomad_acl_token_info#module:tokens` of a
    :ansplugin:`benemon.nomad.nomad_acl_token_info#module` run that selects a
    token by accessor ID or name. Every such result is a secret: it appears in
@@ -85,8 +89,8 @@ ACL tokens
 Diffs never carry the ``SecretID``, and a listing without a selector returns
 the API's stubs, which carry no secret.
 
-Because the secret comes back on every run, a play that stores it can
-converge on any run rather than only on the one that created the token:
+The secret comes back on every run that finds or creates the token, so a play
+can store it on any run:
 
 .. code-block:: yaml
 

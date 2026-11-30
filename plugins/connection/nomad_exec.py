@@ -8,8 +8,8 @@ short_description: Run tasks inside a task of a Nomad allocation
 version_added: 0.2.0
 description:
   - Runs each command in a task of a running allocation over the Nomad exec API, through the server, the way C(nomad alloc exec) does.
-  - Files travel over the same channel, as C(cat) with its stdin or stdout, so the task needs a POSIX shell and C(cat), and
-    Python where modules run.
+  - Files travel over the same channel, as C(cat) with its stdin or stdout.
+  - The task needs a POSIX shell and C(cat), and Python where modules run.
   - Commands run as the task's user. Privilege escalation is not supported.
 author:
   - Benjamin Holmes (@benemon)
@@ -130,8 +130,8 @@ options:
       - name: NOMAD_SKIP_VERIFY
 notes:
   - Enterprise features are not checked client-side. On a Community server the request fails with the server's own error.
-  - Modules do not run in tasks on the podman driver, whose exec sessions never deliver the end of stdin. Only
-    M(ansible.builtin.raw) works there.
+  - With Nomad Enterprise 2.0.4 and Podman 5.8.2, exec sessions into tasks on the podman driver never deliver the end of
+    stdin, so modules do not run there. Only M(ansible.builtin.raw) works in those tasks. Other versions are not tested.
 """
 
 EXAMPLES = r"""

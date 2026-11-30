@@ -52,14 +52,16 @@ pip install -r ~/.ansible/collections/ansible_collections/benemon/nomad/requirem
 | `nomad_exec` (connection) | Run tasks inside a task of a running allocation over the exec API |
 | `nomad_acl_policy`, `nomad_acl_policy_info` | ACL policies |
 | `nomad_acl_role`, `nomad_acl_role_info` | ACL roles |
-| `nomad_acl_token`, `nomad_acl_token_info` | ACL tokens; the secret is returned once, at creation |
+| `nomad_acl_token`, `nomad_acl_token_info` | ACL tokens; every full token result carries the secret, see [Secrets](https://benemon.github.io/ansible-collection-nomad/branch/main/docsite/secrets.html) |
 | `nomad_quota`, `nomad_quota_info` | Quota specifications (Enterprise) |
 | `nomad_sentinel_policy`, `nomad_sentinel_policy_info` | Sentinel policies (Enterprise) |
 
-State modules read first and report a change only when the server's state
-differs from the options that were set. An option left out keeps its
-current value; a dict option that is set replaces the whole nested
-structure. Check mode and diff are supported throughout. Returned
+Resource modules read first and report a change only when the server's
+state differs from the options that were set. An option left out keeps its
+current value. A dict option that is set replaces the whole nested
+structure. Every module supports check mode, and every resource module
+supports diff. `nomad_allocation` is the exception: a restart or a signal
+always reports a change and returns no diff. Returned
 resources are the Nomad API documents, with the API's field names.
 
 The lookup, the inventory plugin and the connection plugin do not see
@@ -67,28 +69,8 @@ The lookup, the inventory plugin and the connection plugin do not see
 file options or `ansible_nomad_*` host variables, or set the environment
 variables.
 
-## Tests
+## Tests and releases
 
-Prerequisites: a `.venv` at the repository root holding ansible-core,
-nomadpy and pytest on Python 3.14, and `rsync`.
-
-`make units`, `make sanity` and `make integration` run `ansible-test` from a
-copy of the repository laid out as `ansible-test` requires. Integration
-tests start dev agents from binaries named explicitly; a lane whose
-variables are unset is skipped, and at least one lane must be set.
-
-| Variable | Lane |
-|---|---|
-| `NOMADPY_TEST_CE_BIN` | Community binary |
-| `NOMADPY_TEST_ENT_BIN` and `NOMAD_LICENSE_PATH` | Enterprise binary and its licence |
-
-CI runs both lanes when the `NOMAD_LICENCE` repository secret is set.
-Without it the Enterprise lane is skipped and the run is still green.
-
-## Releases
-
-A release is a tag `v<version>` matching `version` in `galaxy.yml`. The
-release workflow refuses a tag that does not match, requires a green test
-run for the tagged commit, builds the collection, publishes it to Ansible
-Galaxy with the `ANSIBLE_GALAXY_API_KEY` secret, and creates the GitHub
-release.
+How to run the tests and cut a release is in the
+[Contributing](https://benemon.github.io/ansible-collection-nomad/branch/main/docsite/contributing.html)
+guide.

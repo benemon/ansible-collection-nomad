@@ -9,8 +9,10 @@ version_added: 0.2.0
 description:
   - Lists the client nodes of a Nomad cluster as hosts, and on request its server members and running allocations.
   - Host variables are the Nomad API documents with the API's field names, carrying every address the API attaches to
-    a host. The plugin sets no C(ansible_host); the inventory file chooses one with O(compose), and the guide shows the
-    expression for each kind of host.
+    a host.
+  - The plugin sets no C(ansible_host). The inventory file chooses one with O(compose).
+  - The R(inventory guide,ansible_collections.benemon.nomad.docsite.inventory_addresses) shows the expression for each
+    kind of host.
   - Allocation hosts carry the allocation ID and namespace that P(benemon.nomad.nomad_exec#connection) needs.
   - Reads a YAML configuration file whose name ends in C(nomad.yml) or C(nomad.yaml).
 options:

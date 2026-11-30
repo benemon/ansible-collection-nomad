@@ -5,105 +5,89 @@ Getting started
 
 The :anscollection:`benemon.nomad` collection manages HashiCorp Nomad and Nomad
 Enterprise over the HTTP API, through the `nomadpy <https://pypi.org/project/nomadpy/>`_
-client. Every plugin runs on the controller or a delegated host that can reach
-the API; nothing runs on the Nomad servers themselves.
+client. Every plugin runs on the controller or on a delegated host that can
+reach the API.
+
+Before you start
+----------------
+
+You need:
+
+- ansible-core 2.19 or newer, on Python 3.11 or newer.
+- A Nomad cluster whose HTTP API the controller can reach.
+- A management token, when the cluster has ACLs enabled. This page creates a
+  namespace, and the
+  `namespaces API <https://developer.hashicorp.com/nomad/api-docs/namespaces>`_
+  requires a management token to write one.
 
 Install
 -------
 
-The collection requires ansible-core 2.19 or newer, Python 3.11 or newer and
-nomadpy with its ``exec`` extra, at the version ``requirements.txt`` names, on
-the host that runs the plugins.
+1. Install the collection:
 
-.. code-block:: console
+   .. code-block:: console
 
-   ansible-galaxy collection install benemon.nomad
-   pip install -r ~/.ansible/collections/ansible_collections/benemon/nomad/requirements.txt
+      ansible-galaxy collection install benemon.nomad
 
-Connection options
-------------------
+2. Install nomadpy with its ``exec`` extra, at the version the collection's
+   ``requirements.txt`` names:
 
-Every plugin takes the same connection options. Each one falls back to the
-environment variable the `Nomad CLI <https://developer.hashicorp.com/nomad/docs/commands#environment-variables>`_
-reads, with the same meaning.
+   .. code-block:: console
 
-.. list-table::
-   :header-rows: 1
+      pip install -r ~/.ansible/collections/ansible_collections/benemon/nomad/requirements.txt
 
-   * - Option
-     - Environment variable
-     - Default
-   * - ``address``
-     - :ansenvvar:`NOMAD_ADDR`
-     - ``http://127.0.0.1:4646``
-   * - ``token``
-     - :ansenvvar:`NOMAD_TOKEN`
-     -
-   * - ``namespace``
-     - :ansenvvar:`NOMAD_NAMESPACE`
-     - ``default``
-   * - ``region``
-     - :ansenvvar:`NOMAD_REGION`
-     - the region of the server answering
-   * - ``ca_cert``
-     - :ansenvvar:`NOMAD_CACERT`
-     -
-   * - ``ca_path``
-     - :ansenvvar:`NOMAD_CAPATH`
-     -
-   * - ``client_cert``
-     - :ansenvvar:`NOMAD_CLIENT_CERT`
-     -
-   * - ``client_key``
-     - :ansenvvar:`NOMAD_CLIENT_KEY`
-     -
-   * - ``tls_server_name``
-     - :ansenvvar:`NOMAD_TLS_SERVER_NAME`
-     -
-   * - ``skip_verify``
-     - :ansenvvar:`NOMAD_SKIP_VERIFY`
-     - ``false``
+Run your first task
+-------------------
 
-``namespace`` is present only on plugins whose resource lives in a namespace:
-jobs and variables. ACL resources, namespaces, node pools, nodes, quotas and
-Sentinel policies are cluster-wide.
+1. Set the address of the cluster and your token in the environment. The
+   plugins read the same variables as the Nomad CLI:
 
-The modules form the ``benemon.nomad.nomad`` action group, so a play can set the
-connection once with ``module_defaults``:
+   .. code-block:: console
 
-.. code-block:: yaml
+      export NOMAD_ADDR=https://nomad.example.com:4646
+      export NOMAD_TOKEN=<secret ID of your token>
 
-   - hosts: localhost
-     module_defaults:
-       group/benemon.nomad.nomad:
-         address: https://nomad.example.com:4646
-         token: "{{ nomad_token }}"
-     tasks:
-       - benemon.nomad.nomad_namespace:
-           name: web
-           description: Web tier
+2. Save this play as ``namespace.yml``:
 
-The :ansplugin:`benemon.nomad.nomad_variable#lookup` lookup, the
-:ansplugin:`benemon.nomad.nomad#inventory` inventory plugin and the
-:ansplugin:`benemon.nomad.nomad_exec#connection` connection plugin are outside
-the action group and do not see ``module_defaults``. Pass their connection
-options as keyword arguments, inventory file options or ``ansible_nomad_*``
-host variables, or set the environment variables.
+   .. code-block:: yaml
 
-How the modules behave
-----------------------
+      - hosts: localhost
+        gather_facts: false
+        tasks:
+          - name: Create the web namespace
+            benemon.nomad.nomad_namespace:
+              name: web
+              description: Web tier
 
-A state module reads the resource first and reports ``changed`` only when the
-server's state differs from the options that were set. An option left out keeps
-its current value on the server. A dict option that is set replaces the whole
-nested structure. Check mode and diff mode are supported throughout.
+3. Run the play:
 
-Returned resources are the Nomad API documents with the API's field names, so
-``result.namespace.Name`` and ``result.job.TaskGroups`` read as the
-`API documentation <https://developer.hashicorp.com/nomad/api-docs>`_ describes
-them.
+   .. code-block:: console
 
-A request the server refuses fails the task with the server's message in ``msg``
-and the HTTP status in ``status_code``. See
-:ref:`ansible_collections.benemon.nomad.docsite.enterprise` for the responses a
-Community server gives to Enterprise requests.
+      ansible-playbook namespace.yml
+
+   The task reports ``changed``.
+
+Check
+-----
+
+1. Run the play again. The task reports ``ok``, because the namespace on the
+   server already matches the task.
+
+2. Add ``state: absent`` to the task and run the play to remove the namespace.
+   The task reports ``changed``.
+
+Next steps
+----------
+
+- :ref:`ansible_collections.benemon.nomad.docsite.reference` lists the
+  connection options and how the modules behave.
+- :ref:`ansible_collections.benemon.nomad.docsite.jobs` covers registering,
+  waiting for and stopping jobs.
+- :ref:`ansible_collections.benemon.nomad.docsite.secrets` states where
+  variable items and ACL token secrets appear in a play's output.
+- :ref:`ansible_collections.benemon.nomad.docsite.inventory` builds an
+  inventory from a cluster.
+- :ref:`ansible_collections.benemon.nomad.docsite.exec` runs tasks inside
+  allocations.
+- :ref:`ansible_collections.benemon.nomad.docsite.examples` shows complete
+  playbooks.
