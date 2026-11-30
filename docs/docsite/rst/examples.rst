@@ -10,6 +10,15 @@ the whole playbook. Every playbook runs on ``localhost``, sets the connection
 once through ``module_defaults``, and removes what it created at the end, so
 it can be run repeatedly.
 
+.. warning::
+
+   Two playbooks act on the whole cluster. ``node-maintenance.yml`` drains
+   the first ready client node, and the allocations on it move to other
+   nodes. ``enterprise-governance.yml`` creates a ``submit-job`` Sentinel
+   policy. Until the playbook deletes it, the policy applies to every job
+   submitted to the cluster. Run them against a cluster where that is
+   acceptable.
+
 The playbooks take their connection and naming from extra vars:
 
 .. list-table::
@@ -25,11 +34,14 @@ The playbooks take their connection and naming from extra vars:
        :ansenvvar:`NOMAD_TOKEN`.
    * - ``prefix``
      - Prefix on the name of every resource a playbook creates, ``example`` by
-       default. A prefix of your own keeps the playbooks clear of anything else
-       on a shared cluster.
+       default.
    * - ``driver``
      - Task driver of the jobs the playbooks register, ``raw_exec`` by default.
-       On a cluster whose clients do not enable it, pass ``exec``.
+       ``raw_exec`` runs ``/bin/sh`` without isolation. On a cluster whose
+       clients do not enable it, pass ``exec``.
+   * - ``sleep_seconds``
+     - Seconds the task of the ``deploy-job.yml`` job sleeps before it exits,
+       ``600`` by default.
 
 .. code-block:: console
 

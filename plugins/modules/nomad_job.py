@@ -11,21 +11,19 @@ description:
   - Register a job from its specification, or stop it.
   - Whether a registration changes anything is decided by the server's plan endpoint, so an unchanged job reports no change.
   - The diff shows the job on the server before and the submitted document after.
-  - A value is given in one place only. O(name), O(namespace) and O(region) fail the task when the specification
-    also carries C(ID), C(Namespace) or C(Region); nothing is overridden and nothing is ignored. A document read back
-    from the API carries all three, so it is registered without those options. A C(Namespace) or C(Region) in the
-    specification is the one the job is read and planned in.
-  - By default the module waits for the evaluation and, for a job with a deployment, for that deployment to finish, and
-    fails when allocations cannot be placed or the deployment fails. As with C(nomad job run), when the registration has
-    a deployment, that deployment decides, so allocations Nomad could not place at first and placed later from
-    the blocked evaluation do not fail the task.
+  - The job ID, namespace and region each come from one place, the module or the specification.
+  - O(name), O(namespace) and O(region) fail the task when the specification also carries C(ID), C(Namespace) or
+    C(Region).
+  - A document read back from the API carries all three, so it is registered without those options.
+  - A C(Namespace) or C(Region) in the specification is the one the job is read and planned in.
 options:
   jobspec:
     description:
       - The job specification as HCL text, as a JSON document in text, or as the document itself.
-      - HCL is converted by the server, so it must be valid for the server's version, and is registered with its
-        source as the job's submission, the record C(nomad job run) keeps and the UI shows as the job spec. The
-        document is the shape C(nomad job run -output) prints and the API documents.
+      - HCL is converted by the server, so it must be valid for the server's version.
+      - HCL is registered with its source as the job's submission, the record C(nomad job run) keeps and the UI shows
+        as the job spec.
+      - The document is the shape C(nomad job run -output) prints and the API documents.
       - Required when O(state=present).
     type: raw
   hcl_variables:
@@ -56,9 +54,12 @@ options:
     description:
       - Wait for the evaluation to complete and, when it names a deployment for this registration, for that deployment
         to reach a terminal status.
-      - A deployment that does not end C(successful) fails the task. Allocations the evaluation could not place fail
-        it at once when the registration has no deployment, as for a batch job or a job without an C(update) block;
-        otherwise the deployment decides, so a job that can never be placed fails at O(timeout).
+      - A deployment that does not end C(successful) fails the task.
+      - When the registration has no deployment, as for a batch job or a job without an C(update) block, allocations
+        the evaluation could not place fail the task at once.
+      - When the registration has a deployment, the deployment decides, as with C(nomad job run). Allocations Nomad
+        places later from the blocked evaluation do not fail the task, and a job that can never be placed fails at
+        O(timeout).
       - Registering a periodic or parameterized job creates no evaluation, so there is nothing to wait for.
     type: bool
     default: true
@@ -105,7 +106,7 @@ RETURN = r"""
 job:
   description:
     - The job as the Nomad API returns it, with the API's field names, after a write or when nothing changed.
-    - In check mode, the submitted document.
+    - In check mode, the job as the server holds it when it exists, otherwise the submitted document.
   returned: when O(state=present)
   type: dict
 eval_id:

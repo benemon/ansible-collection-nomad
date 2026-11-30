@@ -14,6 +14,7 @@ tags:
   - cloud
 dependencies: {}
 repository: https://github.com/benemon/ansible-collection-nomad
+documentation: https://benemon.github.io/ansible-collection-nomad/branch/main/
 issues: https://github.com/benemon/ansible-collection-nomad/issues
 build_ignore:
   - ".*"
