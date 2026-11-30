@@ -134,6 +134,29 @@
           count: 2
       register: with_vars
 
+    - name: A variable value holding template sequences reaches the job as written, in check mode
+      benemon.nomad.nomad_job:
+        jobspec: |
+          variable "v" {}
+          job "literal" {
+            datacenters = ["dc1"]
+            meta {
+              v = var.v
+            }
+            group "g" {
+              task "t" {
+                driver = "raw_exec"
+                config {
+                  command = "/bin/true"
+                }
+              }
+            }
+          }
+        hcl_variables:
+          v: "${HOME} %{ if true }x%{ endif } $${y}"
+      check_mode: true
+      register: literal_vars
+
     - name: hcl_variables beside a document fails
       benemon.nomad.nomad_job:
         jobspec: "{{ checked.diff.after }}"
@@ -209,6 +232,7 @@
           - ns_in_spec.job.Namespace == 'default'
           - with_vars is not failed
           - with_vars.job.TaskGroups[0].Count == 2
+          - literal_vars.job.Meta.v == '${HOME} %{ if true }x%{ endif } $${y}'
           - vars_conflict is failed
           - "'not HCL' in vars_conflict.msg"
           - ns_conflict is failed

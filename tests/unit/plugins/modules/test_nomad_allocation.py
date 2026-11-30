@@ -32,15 +32,16 @@ def test_restart_all_tasks(run):
 
 def test_restart_one_task(run):
     c = client()
-    run(nomad_allocation, dict(alloc_id=ID, restart=True, task="web", namespace="web"), c)
-    alloc_id, task, q = c.allocations.restart.call_args.args
-    assert (alloc_id, task, q.namespace) == (ID, "web", "web")
+    result = run(nomad_allocation, dict(alloc_id=ID, restart=True, task="web", namespace="web"), c)
+    c.allocations.restart.assert_called_once_with(ID, "web")
+    assert "diff" not in result
 
 
 def test_signal(run):
     c = client()
-    assert run(nomad_allocation, dict(alloc_id=ID, task="web", signal="SIGHUP"), c)["changed"] is True
-    assert c.allocations.signal.call_args.args[:3] == (ID, "web", "SIGHUP")
+    result = run(nomad_allocation, dict(alloc_id=ID, task="web", signal="SIGHUP"), c)
+    assert result["changed"] is True and "diff" not in result
+    c.allocations.signal.assert_called_once_with(ID, "web", "SIGHUP")
     with pytest.raises(Fail) as e:
         run(nomad_allocation, dict(alloc_id=ID, signal="SIGHUP"), c)
     assert "task" in e.value.args[0]["msg"]
@@ -50,7 +51,9 @@ def test_check_mode_reports_without_acting(run):
     c = client()
     assert run(nomad_allocation, dict(alloc_id=ID, restart=True), c, check_mode=True)["changed"] is True
     c.allocations.restart_all_tasks.assert_not_called()
-    assert run(nomad_allocation, dict(alloc_id=ID, state="absent"), c, check_mode=True)["changed"] is True
+    result = run(nomad_allocation, dict(alloc_id=ID, state="absent"), c, check_mode=True)
+    assert result["changed"] is True
+    assert result["diff"] == dict(before=RUNNING.to_json(), after=dict(RUNNING.to_json(), DesiredStatus="stop"))
     c.allocations.stop.assert_not_called()
 
 
@@ -59,6 +62,7 @@ def test_stop_waits_for_a_terminal_status(run):
     c.allocations.info.side_effect = [(RUNNING, QueryMeta()), (RUNNING, QueryMeta(last_index=3)), (COMPLETE, QueryMeta(last_index=4))]
     result = run(nomad_allocation, dict(alloc_id=ID, state="absent"), c)
     assert result["changed"] is True and result["eval_id"] == "e1" and result["allocation"]["ClientStatus"] == "complete"
+    assert result["diff"] == dict(before=RUNNING.to_json(), after=COMPLETE.to_json())
     assert c.allocations.info.call_args_list[1].args[1].wait_index == 0
     assert c.allocations.info.call_args_list[2].args[1].wait_index == 3
 
@@ -109,7 +113,11 @@ def test_info_list_filters(run):
     result = run(nomad_allocation_info, dict(job="web", node_id="n1", namespace="web"), c)
     assert [a["ID"] for a in result["allocations"]] == [ID]
     q = c.allocations.list.call_args.args[0]
-    assert q.filter == 'JobID == "web" and NodeID == "n1"' and q.namespace == "web"
+    assert q.filter == 'JobID == "web" and NodeID == "n1"'
+    run(nomad_allocation_info, dict(job='we"b'), c)
+    assert c.allocations.list.call_args.args[0].filter == 'JobID == "we\\"b"'
+    run(nomad_allocation_info, dict(job="a\\b"), c)
+    assert c.allocations.list.call_args.args[0].filter == 'JobID == "a\\\\b"'
     c.allocations.list.return_value = ([], QueryMeta())
     assert run(nomad_allocation_info, dict(), c)["allocations"] == []
     assert c.allocations.list.call_args.args[0].filter == ""

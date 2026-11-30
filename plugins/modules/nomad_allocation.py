@@ -13,6 +13,7 @@ description:
   - A restart and a signal always act and always report a change.
   - A stop acts on an allocation whose client status is not C(complete), C(failed) or C(lost). An allocation in one of
     those statuses, or one that does not exist, reports no change.
+  - A stop returns the allocation before and after it as the diff. A restart and a signal return no diff.
 options:
   alloc_id:
     description: ID of the allocation, in full.
@@ -77,6 +78,7 @@ eval_id:
   type: str
 """
 
+import dataclasses
 import time
 from datetime import timedelta
 
@@ -98,10 +100,10 @@ except ImportError:
 WAIT = timedelta(seconds=10)
 
 
-def wait_for_terminal(module, client, alloc_id, q, deadline):
+def wait_for_terminal(module, client, alloc_id, deadline):
     index = 0
     while time.monotonic() < deadline:
-        alloc, qm = client.allocations.info(alloc_id, QueryOptions(namespace=q.namespace, wait_index=index, wait_time=WAIT))
+        alloc, qm = client.allocations.info(alloc_id, QueryOptions(wait_index=index, wait_time=WAIT))
         if alloc.client_terminal_status():
             return alloc
         index = qm.last_index
@@ -129,20 +131,23 @@ def main():
     if p["state"] == "absent" and (p["restart"] or p["signal"]):
         module.fail_json(msg="state=absent cannot be combined with restart or signal")
     client = nomad_client(module)
-    q = QueryOptions(namespace=p["namespace"] or "")
     alloc_id = p["alloc_id"]
     result = dict(changed=False)
     with nomad_errors(module):
-        current = read_or_none(lambda: client.allocations.info(alloc_id, q))
+        current = read_or_none(lambda: client.allocations.info(alloc_id))
         if p["state"] == "absent":
             if current is not None and not current.client_terminal_status():
                 result["changed"] = True
-                if not module.check_mode:
-                    result["eval_id"] = client.allocations.stop(alloc_id, q)[0].eval_id
+                before = current.to_json()
+                if module.check_mode:
+                    current = dataclasses.replace(current, desired_status="stop")
+                else:
+                    result["eval_id"] = client.allocations.stop(alloc_id)[0].eval_id
                     if p["wait"]:
-                        current = wait_for_terminal(module, client, alloc_id, q, time.monotonic() + p["timeout"])
+                        current = wait_for_terminal(module, client, alloc_id, time.monotonic() + p["timeout"])
                     else:
-                        current = client.allocations.info(alloc_id, q)[0]
+                        current = client.allocations.info(alloc_id)[0]
+                result["diff"] = dict(before=before, after=current.to_json())
         else:
             if current is None:
                 module.fail_json(msg="allocation %s not found" % alloc_id)
@@ -150,15 +155,15 @@ def main():
                 result["changed"] = True
                 if not module.check_mode:
                     if p["task"]:
-                        client.allocations.restart(alloc_id, p["task"], q)
+                        client.allocations.restart(alloc_id, p["task"])
                     else:
-                        client.allocations.restart_all_tasks(alloc_id, q)
-                    current = client.allocations.info(alloc_id, q)[0]
+                        client.allocations.restart_all_tasks(alloc_id)
+                    current = client.allocations.info(alloc_id)[0]
             if p["signal"]:
                 result["changed"] = True
                 if not module.check_mode:
-                    client.allocations.signal(alloc_id, p["task"], p["signal"], q)
-                    current = client.allocations.info(alloc_id, q)[0]
+                    client.allocations.signal(alloc_id, p["task"], p["signal"])
+                    current = client.allocations.info(alloc_id)[0]
     module.exit_json(allocation=current.to_json() if current is not None else None, **result)
 
 

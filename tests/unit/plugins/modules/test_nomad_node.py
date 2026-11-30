@@ -1,7 +1,9 @@
 from unittest import mock
 
 import pytest
-from nomadpy import DrainSpec, Node, NodeDrainUpdateResponse, NodeEligibilityUpdateResponse, NodeListStub, QueryMeta, UnexpectedResponseError, WriteMeta
+from nomadpy import (
+    DrainMetadata, DrainSpec, Node, NodeDrainUpdateResponse, NodeEligibilityUpdateResponse, NodeListStub, QueryMeta, UnexpectedResponseError, WriteMeta,
+)
 
 from ansible_collections.benemon.nomad.plugins.modules import nomad_node, nomad_node_info
 
@@ -11,6 +13,8 @@ ID = "7f3a9b2c-1d4e-5f6a-8b9c-0d1e2f3a4b5c"
 READY = Node(id=ID, name="worker-03", drain=False, scheduling_eligibility="eligible", status="ready")
 DRAINING = Node(id=ID, name="worker-03", drain=True, scheduling_eligibility="ineligible", status="ready")
 DRAINED = Node(id=ID, name="worker-03", drain=False, scheduling_eligibility="ineligible", status="ready")
+COMPLETE = Node(id=ID, name="worker-03", drain=False, scheduling_eligibility="ineligible", status="ready",
+                last_drain=DrainMetadata(status="complete"))
 STUB = NodeListStub(id=ID, name="worker-03", drain=False, scheduling_eligibility="eligible", status="ready")
 
 
@@ -82,6 +86,23 @@ def test_drain_unchanged_when_already_draining(run):
     c = client(DRAINING)
     assert run(nomad_node, dict(node_id=ID, drain=True), c)["changed"] is False
     c.nodes.update_drain.assert_not_called()
+
+
+def test_drain_unchanged_when_the_last_drain_completed(run):
+    c = client(COMPLETE)
+    assert run(nomad_node, dict(node_id=ID, drain=True), c)["changed"] is False
+    c.nodes.update_drain.assert_not_called()
+
+
+@pytest.mark.parametrize("node", [
+    pytest.param(Node(id=ID, drain=False, scheduling_eligibility="eligible", last_drain=DrainMetadata(status="complete")), id="complete-eligible"),
+    pytest.param(Node(id=ID, drain=False, scheduling_eligibility="ineligible", last_drain=DrainMetadata(status="canceled")), id="canceled"),
+    pytest.param(DRAINED, id="ineligible-no-drain"),
+])
+def test_drain_restarts_unless_drained(run, node):
+    c = client(node, after=COMPLETE)
+    assert run(nomad_node, dict(node_id=ID, drain=True, wait=False), c)["changed"] is True
+    c.nodes.update_drain.assert_called_once()
 
 
 def test_stop_drain_and_mark_eligible(run):

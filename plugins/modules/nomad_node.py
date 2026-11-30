@@ -10,8 +10,8 @@ version_added: 0.1.0
 description:
   - Mark a client node eligible or ineligible for scheduling, start a drain, or stop one.
   - The node's current drain flag and eligibility are compared to the options; nothing is written when they already match.
-  - A drain that has finished leaves the node ineligible with the drain flag off, so asking for O(drain=true) again starts
-    a new drain.
+  - O(drain=true) is met by a node that is draining, or by one that is ineligible and whose last drain completed. A node
+    made eligible since its drain, or whose last drain was canceled, is drained again.
 options:
   node_id:
     description: ID of the node. One of O(node_id) and O(name) is required.
@@ -24,7 +24,7 @@ options:
     type: str
     choices: [eligible, ineligible]
   drain:
-    description: Whether the node should be draining. Starting a drain also marks the node ineligible.
+    description: Whether the node should be drained. Starting a drain also marks the node ineligible.
     type: bool
   deadline:
     description:
@@ -145,7 +145,9 @@ def main():
         if p["drain"] is False and p["mark_eligible"]:
             eligibility = eligibility or "eligible"
 
-        if p["drain"] is not None and p["drain"] != current.drain:
+        drained = current.drain or (current.scheduling_eligibility == "ineligible" and current.last_drain is not None
+                                    and current.last_drain.status == "complete")
+        if (p["drain"] and not drained) or (p["drain"] is False and current.drain):
             changed = True
             if module.check_mode:
                 current = dataclasses.replace(current, drain=p["drain"], scheduling_eligibility="ineligible" if p["drain"] else current.scheduling_eligibility)

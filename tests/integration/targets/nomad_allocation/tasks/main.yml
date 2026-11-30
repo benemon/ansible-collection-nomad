@@ -69,6 +69,7 @@
         alloc_id: "{{ listed.allocations[0].ID }}"
         restart: true
         task: t
+      diff: true
       register: restarted
 
     - name: Signal the task
@@ -76,6 +77,7 @@
         alloc_id: "{{ listed.allocations[0].ID }}"
         task: t
         signal: SIGCONT
+      diff: true
       register: signalled
 
     - name: Stop it, in check mode
@@ -83,12 +85,14 @@
         alloc_id: "{{ listed.allocations[0].ID }}"
         state: absent
       check_mode: true
+      diff: true
       register: checked
 
     - name: Stop it and wait
       benemon.nomad.nomad_allocation:
         alloc_id: "{{ listed.allocations[0].ID }}"
         state: absent
+      diff: true
       register: stopped
 
     - name: Stop it again
@@ -107,9 +111,13 @@
       ansible.builtin.assert:
         that:
           - restarted.changed and restarted.allocation.ID == listed.allocations[0].ID
+          - "'diff' not in restarted"
           - signalled.changed
+          - "'diff' not in signalled"
           - checked.changed and checked.allocation.ClientStatus == 'running'
+          - checked.diff.before.DesiredStatus == 'run' and checked.diff.after.DesiredStatus == 'stop'
           - stopped.changed and stopped.eval_id is string and stopped.allocation.ClientStatus in ['complete', 'failed', 'lost']
+          - stopped.diff.before.ClientStatus == 'running' and stopped.diff.after == stopped.allocation
           - not stopped_again.changed
           - not missing.changed and missing.allocation is none
 
