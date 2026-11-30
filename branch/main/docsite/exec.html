@@ -74,10 +74,12 @@
   
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">Connection options and module behaviour</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jobs.html">Jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="secrets.html">Secrets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inventory.html">Inventory</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Running tasks inside allocations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#prerequisites">Prerequisites</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#hosts">Hosts</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#what-the-task-needs">What the task needs</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#acting-on-an-allocation-from-outside">Acting on an allocation from outside</a></li>
@@ -154,14 +156,39 @@
 <p><a class="reference internal" href="../nomad_exec_connection.html#ansible-collections-benemon-nomad-nomad-exec-connection"><span class="std std-ref">benemon.nomad.nomad_exec</span></a> runs a play’s tasks inside a
 task of a running allocation, over the
 <a class="reference external" href="https://developer.hashicorp.com/nomad/api-docs/allocations#exec-allocation">allocation exec API</a>
-that <code class="docutils literal notranslate"><span class="pre">nomad</span> <span class="pre">alloc</span> <span class="pre">exec</span></code> uses. Nothing is installed in the task and no port
-is opened: each command travels through the Nomad server to the client node
-and into the task.</p>
-<p>The plugin needs nomadpy with its <code class="docutils literal notranslate"><span class="pre">exec</span></code> extra, which installs the
-<code class="docutils literal notranslate"><span class="pre">websockets</span></code> package:</p>
+that <code class="docutils literal notranslate"><span class="pre">nomad</span> <span class="pre">alloc</span> <span class="pre">exec</span></code> uses. Each command travels through the Nomad server
+to the client node and into the task.</p>
+<section id="prerequisites">
+<h2>Prerequisites<a class="headerlink" href="#prerequisites" title="Link to this heading"></a></h2>
+<ul>
+<li><p>nomadpy with its <code class="docutils literal notranslate"><span class="pre">exec</span></code> extra, which installs the <code class="docutils literal notranslate"><span class="pre">websockets</span></code> package:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pip install 'nomadpy[exec]'</span>
 </pre></div>
 </div>
+</li>
+<li><p>A token whose ACL policy grants <code class="docutils literal notranslate"><span class="pre">alloc-exec</span></code> on the allocation’s
+namespace. Tasks on the <code class="docutils literal notranslate"><span class="pre">raw_exec</span></code> driver need <code class="docutils literal notranslate"><span class="pre">alloc-node-exec</span></code> as
+well. Nomad’s <a class="reference external" href="https://developer.hashicorp.com/nomad/docs/other-specifications/acl-policy#namespace-rules">ACL policy reference</a>
+defines both capabilities.</p></li>
+</ul>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Commands run as the task’s user. <code class="docutils literal notranslate"><span class="pre">become</span></code> is not supported.</p>
+</div>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Modules can fail to run in tasks on the podman driver. A module’s payload
+reaches the interpreter over stdin, and so does a file sent to <code class="docutils literal notranslate"><span class="pre">cat</span></code>, so
+modules need the exec session to deliver the end of stdin. With Nomad
+Enterprise 2.0.4 and Podman 5.8.2, an exec session into a podman task
+delivers the data but never its end
+(<a class="reference external" href="https://github.com/benemon/ansible-collection-nomad/issues/17">issue 17</a>).
+A module there waits until <code class="docutils literal notranslate"><span class="pre">ansible_nomad_exec_timeout</span></code> runs out. When
+the timeout is unset, it waits indefinitely. Only <code class="docutils literal notranslate"><span class="pre">raw</span></code> works in such a
+task. Turning pipelining off does not help, because files travel over
+stdin too. Other versions are not tested.</p>
+</div>
+</section>
 <section id="hosts">
 <h2>Hosts<a class="headerlink" href="#hosts" title="Link to this heading"></a></h2>
 <p>A host is one allocation and one task in it. Two variables name them:</p>
@@ -186,7 +213,7 @@ and into the task.</p>
 <p>The connection options are the same as everywhere else in the collection,
 as <code class="docutils literal notranslate"><span class="pre">ansible_nomad_address</span></code>, <code class="docutils literal notranslate"><span class="pre">ansible_nomad_token</span></code> and so on, with the
 same environment fallbacks; see
-<a class="reference internal" href="getting_started.html#ansible-collections-benemon-nomad-docsite-getting-started"><span class="std std-ref">Getting started</span></a>.</p>
+<a class="reference internal" href="reference.html#ansible-collections-benemon-nomad-docsite-reference"><span class="std std-ref">Connection options and module behaviour</span></a>.</p>
 <p>The <a class="reference internal" href="../nomad_inventory.html#ansible-collections-benemon-nomad-nomad-inventory"><span class="std std-ref">benemon.nomad.nomad</span></a> inventory plugin sets the
 allocation ID and namespace on every allocation host, so a play over its
 hosts needs only the connection and the task name:</p>
@@ -218,25 +245,14 @@ hosts needs only the connection and the task name:</p>
 POSIX shell and <code class="docutils literal notranslate"><span class="pre">cat</span></code>. Modules need Python in the task, found through
 <code class="docutils literal notranslate"><span class="pre">ansible_python_interpreter</span></code> as on any host; raw commands and <code class="docutils literal notranslate"><span class="pre">raw</span></code> do
 not.</p>
-<p>Modules also need the exec session to deliver the end of stdin. A module’s
-payload reaches the interpreter over stdin, and so does a file sent to
-<code class="docutils literal notranslate"><span class="pre">cat</span></code>. Tasks on the podman driver receive the data but never its end, so
-a module there waits until <code class="docutils literal notranslate"><span class="pre">ansible_nomad_exec_timeout</span></code> runs out, and
-indefinitely when it is unset. Only <code class="docutils literal notranslate"><span class="pre">raw</span></code> works in a podman task.
-Turning pipelining off does not help, because files travel over stdin too.</p>
-<p>Commands run as the task’s user. <code class="docutils literal notranslate"><span class="pre">become</span></code> is not supported.</p>
 <p><code class="docutils literal notranslate"><span class="pre">ansible_nomad_exec_timeout</span></code> bounds, in seconds, the wait for the exec
 connection to open and for each frame of output. Unset, a wait has no bound.</p>
-<p>The ACL policy of the token needs <code class="docutils literal notranslate"><span class="pre">alloc-exec</span></code> on the namespace, and
-<code class="docutils literal notranslate"><span class="pre">alloc-node-exec</span></code> as well for tasks on the <code class="docutils literal notranslate"><span class="pre">raw_exec</span></code> driver.</p>
 </section>
 <section id="acting-on-an-allocation-from-outside">
 <h2>Acting on an allocation from outside<a class="headerlink" href="#acting-on-an-allocation-from-outside" title="Link to this heading"></a></h2>
-<p>What Nomad can do to an allocation without a command running inside it is
-restart, signal and stop, and reading its logs.
-<a class="reference internal" href="../nomad_allocation_module.html#ansible-collections-benemon-nomad-nomad-allocation-module"><span class="std std-ref">benemon.nomad.nomad_allocation</span></a> does the first three
-over the API, and <a class="reference internal" href="../nomad_allocation_info_module.html#ansible-collections-benemon-nomad-nomad-allocation-info-module"><span class="std std-ref">benemon.nomad.nomad_allocation_info</span></a>
-reads allocations by ID, job or node and returns a task’s stdout or stderr.</p>
+<p><a class="reference internal" href="../nomad_allocation_module.html#ansible-collections-benemon-nomad-nomad-allocation-module"><span class="std std-ref">benemon.nomad.nomad_allocation</span></a> restarts, signals or stops
+an allocation over the API. <a class="reference internal" href="../nomad_allocation_info_module.html#ansible-collections-benemon-nomad-nomad-allocation-info-module"><span class="std std-ref">benemon.nomad.nomad_allocation_info</span></a>
+reads allocations by ID, job or node, and returns a task’s stdout or stderr.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">The job's allocations</span>
 <span class="w">  </span><span class="nt">benemon.nomad.nomad_allocation_info</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">job</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
@@ -252,9 +268,10 @@ reads allocations by ID, job or node and returns a task’s stdout or stderr.</p
 <span class="w">    </span><span class="nt">label</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">item.Name</span><span class="nv"> </span><span class="s">}}"</span>
 </pre></div>
 </div>
-<p>A restart and a signal always act and always report a change; a stop acts
-only on an allocation that is still running, and waits for it to finish by
-default.</p>
+<p>A restart and a signal always act and always report a change. A stop acts on
+an allocation whose client status is not yet <code class="docutils literal notranslate"><span class="pre">complete</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code> or
+<code class="docutils literal notranslate"><span class="pre">lost</span></code>, and reports no change otherwise. By default a stop waits for the
+allocation to reach one of those statuses.</p>
 </section>
 </section>
 

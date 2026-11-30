@@ -75,6 +75,7 @@
   
               <ul>
 <li class="toctree-l1"><a class="reference internal" href="docsite/getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="docsite/reference.html">Connection options and module behaviour</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docsite/jobs.html">Jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docsite/secrets.html">Secrets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="docsite/inventory.html">Inventory</a></li>
@@ -186,14 +187,15 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <h2><a class="toc-backref" href="#id1" role="doc-backlink">Synopsis</a><a class="headerlink" href="#synopsis" title="Link to this heading"></a></h2>
 <ul class="simple">
 <li><p>Restart the tasks of a running allocation, send a signal to one of them, or stop the allocation, over the API and without connecting into the task.</p></li>
-<li><p>A restart and a signal always act and always report a change. A stop acts only on an allocation that is still running; one that has finished, or does not exist, reports no change.</p></li>
+<li><p>A restart and a signal always act and always report a change.</p></li>
+<li><p>A stop acts on an allocation whose client status is not <code class="docutils literal notranslate"><span class="pre">complete</span></code>, <code class="docutils literal notranslate"><span class="pre">failed</span></code> or <code class="docutils literal notranslate"><span class="pre">lost</span></code>. An allocation in one of those statuses, or one that does not exist, reports no change.</p></li>
 </ul>
 </section>
 <section id="requirements">
 <span id="ansible-collections-benemon-nomad-nomad-allocation-module-requirements"></span><h2><a class="toc-backref" href="#id2" role="doc-backlink">Requirements</a><a class="headerlink" href="#requirements" title="Link to this heading"></a></h2>
 <p>The below requirements are needed on the host that executes this module.</p>
 <ul class="simple">
-<li><p>nomadpy &gt;= 0.2.0</p></li>
+<li><p>nomadpy &gt;= 0.3.0</p></li>
 </ul>
 </section>
 <section id="parameters">
@@ -402,7 +404,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="return-allocation"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-allocation-module-return-allocation"><strong>allocation</strong></p>
 <a class="ansibleOptionLink" href="#return-allocation" title="Permalink to this return value"></a><p class="ansible-option-type-line"><span class="ansible-option-type">dictionary</span></p>
 </div></td>
-<td><div class="ansible-option-cell"><p>The allocation as the Nomad API returns it after the action, with the API’s field names; absent when it does not exist.</p>
+<td><div class="ansible-option-cell"><p>The allocation as the Nomad API returns it after the action, with the API’s field names; null when it does not exist.</p>
 <p class="ansible-option-line"><strong class="ansible-option-returned-bold">Returned:</strong> always</p>
 </div></td>
 </tr>

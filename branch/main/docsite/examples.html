@@ -74,6 +74,7 @@
   
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">Connection options and module behaviour</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jobs.html">Jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="secrets.html">Secrets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inventory.html">Inventory</a></li>
@@ -159,6 +160,15 @@ a cluster. This page shows the tasks that carry each one; the linked file is
 the whole playbook. Every playbook runs on <code class="docutils literal notranslate"><span class="pre">localhost</span></code>, sets the connection
 once through <code class="docutils literal notranslate"><span class="pre">module_defaults</span></code>, and removes what it created at the end, so
 it can be run repeatedly.</p>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>Two playbooks act on the whole cluster. <code class="docutils literal notranslate"><span class="pre">node-maintenance.yml</span></code> drains
+the first ready client node, and the allocations on it move to other
+nodes. <code class="docutils literal notranslate"><span class="pre">enterprise-governance.yml</span></code> creates a <code class="docutils literal notranslate"><span class="pre">submit-job</span></code> Sentinel
+policy. Until the playbook deletes it, the policy applies to every job
+submitted to the cluster. Run them against a cluster where that is
+acceptable.</p>
+</div>
 <p>The playbooks take their connection and naming from extra vars:</p>
 <table class="docutils align-default">
 <thead>
@@ -177,12 +187,16 @@ it can be run repeatedly.</p>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prefix</span></code></p></td>
 <td><p>Prefix on the name of every resource a playbook creates, <code class="docutils literal notranslate"><span class="pre">example</span></code> by
-default. A prefix of your own keeps the playbooks clear of anything else
-on a shared cluster.</p></td>
+default.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">driver</span></code></p></td>
 <td><p>Task driver of the jobs the playbooks register, <code class="docutils literal notranslate"><span class="pre">raw_exec</span></code> by default.
-On a cluster whose clients do not enable it, pass <code class="docutils literal notranslate"><span class="pre">exec</span></code>.</p></td>
+<code class="docutils literal notranslate"><span class="pre">raw_exec</span></code> runs <code class="docutils literal notranslate"><span class="pre">/bin/sh</span></code> without isolation. On a cluster whose
+clients do not enable it, pass <code class="docutils literal notranslate"><span class="pre">exec</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">sleep_seconds</span></code></p></td>
+<td><p>Seconds the task of the <code class="docutils literal notranslate"><span class="pre">deploy-job.yml</span></code> job sleeps before it exits,
+<code class="docutils literal notranslate"><span class="pre">600</span></code> by default.</p></td>
 </tr>
 </tbody>
 </table>

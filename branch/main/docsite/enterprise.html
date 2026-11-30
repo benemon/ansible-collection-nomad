@@ -74,6 +74,7 @@
   
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">Connection options and module behaviour</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jobs.html">Jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="secrets.html">Secrets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inventory.html">Inventory</a></li>
@@ -151,10 +152,11 @@
   <section id="enterprise-behaviour">
 <span id="ansible-collections-benemon-nomad-docsite-enterprise"></span><h1>Enterprise behaviour<a class="headerlink" href="#enterprise-behaviour" title="Link to this heading"></a></h1>
 <p>The collection presents Community and Enterprise surfaces identically. There is
-no licence detection and no client-side check of the edition: a request the
-server will not serve fails the task through the same path as any other
+no licence detection and no client-side check of the edition. A request the
+server will not serve fails a module’s task through the same path as any other
 refused request, with the server’s message in <code class="docutils literal notranslate"><span class="pre">msg</span></code> and the HTTP status in
-<code class="docutils literal notranslate"><span class="pre">status_code</span></code>.</p>
+<code class="docutils literal notranslate"><span class="pre">status_code</span></code>. The lookup, the inventory plugin and the connection plugin
+raise an error with the server’s message and no <code class="docutils literal notranslate"><span class="pre">status_code</span></code>.</p>
 <p>Which endpoints and fields are Enterprise is stated by the
 <a class="reference external" href="https://developer.hashicorp.com/nomad/api-docs">Nomad API documentation</a>,
 and each plugin option carries the same label in its description.</p>
@@ -167,8 +169,10 @@ and each plugin option carries the same label in its description.</p>
 <a class="reference internal" href="../nomad_sentinel_policy_info_module.html#ansible-collections-benemon-nomad-nomad-sentinel-policy-info-module"><span class="std std-ref">benemon.nomad.nomad_sentinel_policy_info</span></a>.
 <a class="reference external" href="https://developer.hashicorp.com/nomad/api-docs/quotas">Quotas</a> and
 <a class="reference external" href="https://developer.hashicorp.com/nomad/api-docs/sentinel-policies">Sentinel policies</a>
-need the Governance and Policy module on the licence. Sentinel policies also
-need ACLs enabled on the server.</p>
+need a licence that includes them. The
+<a class="reference external" href="https://developer.hashicorp.com/nomad/docs/enterprise">Nomad Enterprise features</a>
+page names the licence module for each feature. Sentinel policies also need
+ACLs enabled on the server.</p>
 </dd>
 <dt>Fields on Community resources</dt><dd><p><code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="../nomad_namespace_module.html#ansible-collections-benemon-nomad-nomad-namespace-module-parameter-quota"><span class="std std-ref"><span class="pre">quota</span></span></a></strong></code>,
 <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="../nomad_namespace_module.html#ansible-collections-benemon-nomad-nomad-namespace-module-parameter-node-pool-configuration"><span class="std std-ref"><span class="pre">node_pool_configuration</span></span></a></strong></code>,
@@ -182,8 +186,11 @@ a job registration.</p>
 </section>
 <section id="what-a-community-server-answers">
 <h2>What a Community server answers<a class="headerlink" href="#what-a-community-server-answers" title="Link to this heading"></a></h2>
-<p>The responses below are what Nomad Community 2.1.1 returns. The collection’s
-integration tests assert them on the Community lane.</p>
+<p>The responses below were observed from Nomad Community at the release in
+<a class="reference external" href="https://github.com/benemon/ansible-collection-nomad/blob/main/.nomad-version">.nomad-version</a>.
+On the Community lane, the integration tests assert the 501 status when a quota
+or a Sentinel policy is created. They assert that the namespace and node pool
+requests fail with a <code class="docutils literal notranslate"><span class="pre">status_code</span></code>. They do not assert the messages.</p>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Request</p></th>

@@ -21,7 +21,7 @@
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="Jobs" href="jobs.html" />
+    <link rel="next" title="Connection options and module behaviour" href="reference.html" />
     <link rel="prev" title="Benemon.Nomad" href="../index.html" /><!-- extra head elements for Ansible beyond RTD Sphinx Theme -->
 
 
@@ -74,11 +74,14 @@
   
               <ul class="current">
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Getting started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#before-you-start">Before you start</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#install">Install</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#connection-options">Connection options</a></li>
-<li class="toctree-l2"><a class="reference internal" href="#how-the-modules-behave">How the modules behave</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#run-your-first-task">Run your first task</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#check">Check</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#next-steps">Next steps</a></li>
 </ul>
 </li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">Connection options and module behaviour</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jobs.html">Jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="secrets.html">Secrets</a></li>
 <li class="toctree-l1"><a class="reference internal" href="inventory.html">Inventory</a></li>
@@ -153,110 +156,90 @@
 <span id="ansible-collections-benemon-nomad-docsite-getting-started"></span><h1>Getting started<a class="headerlink" href="#getting-started" title="Link to this heading"></a></h1>
 <p>The <a class="reference internal" href="../index.html#plugins-in-benemon-nomad"><span class="std std-ref">benemon.nomad</span></a> collection manages HashiCorp Nomad and Nomad
 Enterprise over the HTTP API, through the <a class="reference external" href="https://pypi.org/project/nomadpy/">nomadpy</a>
-client. Every plugin runs on the controller or a delegated host that can reach
-the API; nothing runs on the Nomad servers themselves.</p>
+client. Every plugin runs on the controller or on a delegated host that can
+reach the API.</p>
+<section id="before-you-start">
+<h2>Before you start<a class="headerlink" href="#before-you-start" title="Link to this heading"></a></h2>
+<p>You need:</p>
+<ul class="simple">
+<li><p>ansible-core 2.19 or newer, on Python 3.11 or newer.</p></li>
+<li><p>A Nomad cluster whose HTTP API the controller can reach.</p></li>
+<li><p>A management token, when the cluster has ACLs enabled. This page creates a
+namespace, and the
+<a class="reference external" href="https://developer.hashicorp.com/nomad/api-docs/namespaces">namespaces API</a>
+requires a management token to write one.</p></li>
+</ul>
+</section>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading"></a></h2>
-<p>The collection requires ansible-core 2.19 or newer, Python 3.11 or newer and
-nomadpy with its <code class="docutils literal notranslate"><span class="pre">exec</span></code> extra, at the version <code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> names, on
-the host that runs the plugins.</p>
+<ol class="arabic">
+<li><p>Install the collection:</p>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ansible-galaxy collection install benemon.nomad</span>
-<span class="go">pip install -r ~/.ansible/collections/ansible_collections/benemon/nomad/requirements.txt</span>
 </pre></div>
 </div>
+</li>
+<li><p>Install nomadpy with its <code class="docutils literal notranslate"><span class="pre">exec</span></code> extra, at the version the collection’s
+<code class="docutils literal notranslate"><span class="pre">requirements.txt</span></code> names:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">pip install -r ~/.ansible/collections/ansible_collections/benemon/nomad/requirements.txt</span>
+</pre></div>
+</div>
+</li>
+</ol>
 </section>
-<section id="connection-options">
-<h2>Connection options<a class="headerlink" href="#connection-options" title="Link to this heading"></a></h2>
-<p>Every plugin takes the same connection options. Each one falls back to the
-environment variable the <a class="reference external" href="https://developer.hashicorp.com/nomad/docs/commands#environment-variables">Nomad CLI</a>
-reads, with the same meaning.</p>
-<table class="docutils align-default">
-<thead>
-<tr class="row-odd"><th class="head"><p>Option</p></th>
-<th class="head"><p>Environment variable</p></th>
-<th class="head"><p>Default</p></th>
-</tr>
-</thead>
-<tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">address</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_ADDR</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">http://127.0.0.1:4646</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">token</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_TOKEN</span></code></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">namespace</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_NAMESPACE</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">default</span></code></p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">region</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_REGION</span></code></p></td>
-<td><p>the region of the server answering</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ca_cert</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CACERT</span></code></p></td>
-<td></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ca_path</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CAPATH</span></code></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">client_cert</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CLIENT_CERT</span></code></p></td>
-<td></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">client_key</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_CLIENT_KEY</span></code></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tls_server_name</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_TLS_SERVER_NAME</span></code></p></td>
-<td></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">skip_verify</span></code></p></td>
-<td><p><code class="xref std std-envvar docutils literal notranslate"><span class="pre">NOMAD_SKIP_VERIFY</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">false</span></code></p></td>
-</tr>
-</tbody>
-</table>
-<p><code class="docutils literal notranslate"><span class="pre">namespace</span></code> is present only on plugins whose resource lives in a namespace:
-jobs and variables. ACL resources, namespaces, node pools, nodes, quotas and
-Sentinel policies are cluster-wide.</p>
-<p>The modules form the <code class="docutils literal notranslate"><span class="pre">benemon.nomad.nomad</span></code> action group, so a play can set the
-connection once with <code class="docutils literal notranslate"><span class="pre">module_defaults</span></code>:</p>
+<section id="run-your-first-task">
+<h2>Run your first task<a class="headerlink" href="#run-your-first-task" title="Link to this heading"></a></h2>
+<ol class="arabic">
+<li><p>Set the address of the cluster and your token in the environment. The
+plugins read the same variables as the Nomad CLI:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">export NOMAD_ADDR=https://nomad.example.com:4646</span>
+<span class="go">export NOMAD_TOKEN=&lt;secret ID of your token&gt;</span>
+</pre></div>
+</div>
+</li>
+<li><p>Save this play as <code class="docutils literal notranslate"><span class="pre">namespace.yml</span></code>:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">hosts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">localhost</span>
-<span class="w">  </span><span class="nt">module_defaults</span><span class="p">:</span>
-<span class="w">    </span><span class="nt">group/benemon.nomad.nomad</span><span class="p">:</span>
-<span class="w">      </span><span class="nt">address</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://nomad.example.com:4646</span>
-<span class="w">      </span><span class="nt">token</span><span class="p">:</span><span class="w"> </span><span class="s">"{{</span><span class="nv"> </span><span class="s">nomad_token</span><span class="nv"> </span><span class="s">}}"</span>
+<span class="w">  </span><span class="nt">gather_facts</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="w">  </span><span class="nt">tasks</span><span class="p">:</span>
-<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">benemon.nomad.nomad_namespace</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Create the web namespace</span>
+<span class="w">      </span><span class="nt">benemon.nomad.nomad_namespace</span><span class="p">:</span>
 <span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">web</span>
 <span class="w">        </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Web tier</span>
 </pre></div>
 </div>
-<p>The <a class="reference internal" href="../nomad_variable_lookup.html#ansible-collections-benemon-nomad-nomad-variable-lookup"><span class="std std-ref">benemon.nomad.nomad_variable</span></a> lookup, the
-<a class="reference internal" href="../nomad_inventory.html#ansible-collections-benemon-nomad-nomad-inventory"><span class="std std-ref">benemon.nomad.nomad</span></a> inventory plugin and the
-<a class="reference internal" href="../nomad_exec_connection.html#ansible-collections-benemon-nomad-nomad-exec-connection"><span class="std std-ref">benemon.nomad.nomad_exec</span></a> connection plugin are outside
-the action group and do not see <code class="docutils literal notranslate"><span class="pre">module_defaults</span></code>. Pass their connection
-options as keyword arguments, inventory file options or <code class="docutils literal notranslate"><span class="pre">ansible_nomad_*</span></code>
-host variables, or set the environment variables.</p>
+</li>
+<li><p>Run the play:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ansible-playbook namespace.yml</span>
+</pre></div>
+</div>
+<p>The task reports <code class="docutils literal notranslate"><span class="pre">changed</span></code>.</p>
+</li>
+</ol>
 </section>
-<section id="how-the-modules-behave">
-<h2>How the modules behave<a class="headerlink" href="#how-the-modules-behave" title="Link to this heading"></a></h2>
-<p>A state module reads the resource first and reports <code class="docutils literal notranslate"><span class="pre">changed</span></code> only when the
-server’s state differs from the options that were set. An option left out keeps
-its current value on the server. A dict option that is set replaces the whole
-nested structure. Check mode and diff mode are supported throughout.</p>
-<p>Returned resources are the Nomad API documents with the API’s field names, so
-<code class="docutils literal notranslate"><span class="pre">result.namespace.Name</span></code> and <code class="docutils literal notranslate"><span class="pre">result.job.TaskGroups</span></code> read as the
-<a class="reference external" href="https://developer.hashicorp.com/nomad/api-docs">API documentation</a> describes
-them.</p>
-<p>A request the server refuses fails the task with the server’s message in <code class="docutils literal notranslate"><span class="pre">msg</span></code>
-and the HTTP status in <code class="docutils literal notranslate"><span class="pre">status_code</span></code>. See
-<a class="reference internal" href="enterprise.html#ansible-collections-benemon-nomad-docsite-enterprise"><span class="std std-ref">Enterprise behaviour</span></a> for the responses a
-Community server gives to Enterprise requests.</p>
+<section id="check">
+<h2>Check<a class="headerlink" href="#check" title="Link to this heading"></a></h2>
+<ol class="arabic simple">
+<li><p>Run the play again. The task reports <code class="docutils literal notranslate"><span class="pre">ok</span></code>, because the namespace on the
+server already matches the task.</p></li>
+<li><p>Add <code class="docutils literal notranslate"><span class="pre">state:</span> <span class="pre">absent</span></code> to the task and run the play to remove the namespace.
+The task reports <code class="docutils literal notranslate"><span class="pre">changed</span></code>.</p></li>
+</ol>
+</section>
+<section id="next-steps">
+<h2>Next steps<a class="headerlink" href="#next-steps" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="reference.html#ansible-collections-benemon-nomad-docsite-reference"><span class="std std-ref">Connection options and module behaviour</span></a> lists the
+connection options and how the modules behave.</p></li>
+<li><p><a class="reference internal" href="jobs.html#ansible-collections-benemon-nomad-docsite-jobs"><span class="std std-ref">Jobs</span></a> covers registering,
+waiting for and stopping jobs.</p></li>
+<li><p><a class="reference internal" href="secrets.html#ansible-collections-benemon-nomad-docsite-secrets"><span class="std std-ref">Secrets</span></a> states where
+variable items and ACL token secrets appear in a play’s output.</p></li>
+<li><p><a class="reference internal" href="inventory.html#ansible-collections-benemon-nomad-docsite-inventory"><span class="std std-ref">Inventory</span></a> builds an
+inventory from a cluster.</p></li>
+<li><p><a class="reference internal" href="exec.html#ansible-collections-benemon-nomad-docsite-exec"><span class="std std-ref">Running tasks inside allocations</span></a> runs tasks inside
+allocations.</p></li>
+<li><p><a class="reference internal" href="examples.html#ansible-collections-benemon-nomad-docsite-examples"><span class="std std-ref">Examples</span></a> shows complete
+playbooks.</p></li>
+</ul>
 </section>
 </section>
 
@@ -267,7 +250,7 @@ Community server gives to Enterprise requests.</p>
 
 <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="../index.html" class="btn btn-neutral float-left" title="Benemon.Nomad" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="jobs.html" class="btn btn-neutral float-right" title="Jobs" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="reference.html" class="btn btn-neutral float-right" title="Connection options and module behaviour" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

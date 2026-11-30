@@ -74,6 +74,7 @@
   
               <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="getting_started.html">Getting started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reference.html">Connection options and module behaviour</a></li>
 <li class="toctree-l1"><a class="reference internal" href="jobs.html">Jobs</a></li>
 <li class="toctree-l1"><a class="reference internal" href="secrets.html">Secrets</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Inventory</a><ul>
@@ -168,7 +169,7 @@ running allocations are added on request.</p>
 </div>
 <p>Connection options are the ones every plugin in the collection takes, with
 the same environment fallbacks; see
-<a class="reference internal" href="getting_started.html#ansible-collections-benemon-nomad-docsite-getting-started"><span class="std std-ref">Getting started</span></a>. The plugin
+<a class="reference internal" href="reference.html#ansible-collections-benemon-nomad-docsite-reference"><span class="std std-ref">Connection options and module behaviour</span></a>. The plugin
 is outside the action group and does not see <code class="docutils literal notranslate"><span class="pre">module_defaults</span></code>.</p>
 <section id="host-variables">
 <h2>Host variables<a class="headerlink" href="#host-variables" title="Link to this heading"></a></h2>
@@ -287,7 +288,9 @@ of host; none of them is checked for reachability.</p>
 <dt>Server members</dt><dd><p><code class="docutils literal notranslate"><span class="pre">Addr</span></code> is the Serf gossip address and <code class="docutils literal notranslate"><span class="pre">Tags.rpc_addr</span></code> the RPC
 advertise address. On a flat network they are the same; where the servers
 run in containers or pods they differ, and the RPC address is the routable
-one.</p>
+one. The agent’s
+<a class="reference external" href="https://developer.hashicorp.com/nomad/docs/configuration#advertise">advertise</a>
+block sets both.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">plugin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">benemon.nomad.nomad</span>
 <span class="nt">clients</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
 <span class="nt">servers</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
@@ -307,7 +310,12 @@ interfaces it has.</p>
 <code class="docutils literal notranslate"><span class="pre">node_detail:</span> <span class="pre">true</span></code> the full document adds <code class="docutils literal notranslate"><span class="pre">HostNetworks</span></code>, which holds
 the configured ranges rather than the node’s address in them, and
 <code class="docutils literal notranslate"><span class="pre">Attributes['unique.network.ip-address']</span></code>, which is the default-route
-interface. A node reached on an interface the agent does not advertise is
+interface. The client’s
+<a class="reference external" href="https://developer.hashicorp.com/nomad/docs/configuration/client#host_network-block">host_network</a>
+blocks configure the ranges in <code class="docutils literal notranslate"><span class="pre">HostNetworks</span></code>. Nomad lists
+<code class="docutils literal notranslate"><span class="pre">unique.network.ip-address</span></code> among the
+<a class="reference external" href="https://developer.hashicorp.com/nomad/docs/reference/runtime-variable-interpolation#node-attributes">node attributes</a>.
+A node reached on an interface the agent does not advertise is
 named instead, by the hostname the agent fingerprinted or by a <code class="docutils literal notranslate"><span class="pre">meta</span></code>
 value set in the client configuration:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">plugin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">benemon.nomad.nomad</span>
@@ -406,7 +414,10 @@ port.</p>
 <h2>Caching<a class="headerlink" href="#caching" title="Link to this heading"></a></h2>
 <p>The <code class="docutils literal notranslate"><span class="pre">inventory_cache</span></code> options apply. One run’s reads are stored as the
 documents above and the next run builds the same hosts from them without
-touching the API, until the cache times out or <code class="docutils literal notranslate"><span class="pre">--flush-cache</span></code> is given.</p>
+touching the API, until the cache times out or <code class="docutils literal notranslate"><span class="pre">--flush-cache</span></code> is given.
+A change to <code class="docutils literal notranslate"><span class="pre">clients</span></code>, <code class="docutils literal notranslate"><span class="pre">servers</span></code>, <code class="docutils literal notranslate"><span class="pre">allocations</span></code>, <code class="docutils literal notranslate"><span class="pre">namespace</span></code>,
+<code class="docutils literal notranslate"><span class="pre">services</span></code> or <code class="docutils literal notranslate"><span class="pre">node_detail</span></code> also reads from the API again, because the
+cached documents were read for the earlier options.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">plugin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">benemon.nomad.nomad</span>
 <span class="nt">cache</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
 <span class="nt">cache_plugin</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ansible.builtin.jsonfile</span>
