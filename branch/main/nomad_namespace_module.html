@@ -297,7 +297,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </tr>
 <tr class="row-even"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-consul_configuration/default"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-namespace-module-parameter-consul-configuration-default"><strong>default</strong></p>
-<a class="ansibleOptionLink" href="#parameter-consul_configuration/default" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<a class="ansibleOptionLink" href="#parameter-consul_configuration/default" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Consul cluster used when a job does not name one.</p>
 </div></td>
@@ -306,7 +306,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="parameter-consul_configuration/denied"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-namespace-module-parameter-consul-configuration-denied"><strong>denied</strong></p>
 <a class="ansibleOptionLink" href="#parameter-consul_configuration/denied" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
-<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Consul clusters jobs may not use.</p>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Consul clusters jobs may not use. Mutually exclusive with <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-namespace-module-parameter-consul-configuration-allowed"><span class="std std-ref"><span class="pre">consul_configuration.allowed</span></span></a></strong></code>.</p>
 </div></td>
 </tr>
 <tr class="row-even"><td><div class="ansible-option-cell">
@@ -346,7 +346,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-node_pool_configuration/default"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-namespace-module-parameter-node-pool-configuration-default"><strong>default</strong></p>
-<a class="ansibleOptionLink" href="#parameter-node_pool_configuration/default" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<a class="ansibleOptionLink" href="#parameter-node_pool_configuration/default" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Node pool used when a job does not name one.</p>
 </div></td>
@@ -355,7 +355,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="parameter-node_pool_configuration/denied"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-namespace-module-parameter-node-pool-configuration-denied"><strong>denied</strong></p>
 <a class="ansibleOptionLink" href="#parameter-node_pool_configuration/denied" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
-<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Node pools jobs may not use.</p>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Node pools jobs may not use. Mutually exclusive with <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-namespace-module-parameter-node-pool-configuration-allowed"><span class="std std-ref"><span class="pre">node_pool_configuration.allowed</span></span></a></strong></code>.</p>
 </div></td>
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-cell">
@@ -430,7 +430,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 </tr>
 <tr class="row-odd"><td><div class="ansible-option-indent"></div><div class="ansible-option-cell">
 <div class="ansibleOptionAnchor" id="parameter-vault_configuration/default"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-namespace-module-parameter-vault-configuration-default"><strong>default</strong></p>
-<a class="ansibleOptionLink" href="#parameter-vault_configuration/default" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span></p>
+<a class="ansibleOptionLink" href="#parameter-vault_configuration/default" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">string</span> / <span class="ansible-option-required">required</span></p>
 </div></td>
 <td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Vault cluster used when a job does not name one.</p>
 </div></td>
@@ -439,7 +439,7 @@ see <a class="reference internal" href="#ansible-collections-benemon-nomad-nomad
 <div class="ansibleOptionAnchor" id="parameter-vault_configuration/denied"></div><p class="ansible-option-title" id="ansible-collections-benemon-nomad-nomad-namespace-module-parameter-vault-configuration-denied"><strong>denied</strong></p>
 <a class="ansibleOptionLink" href="#parameter-vault_configuration/denied" title="Permalink to this option"></a><p class="ansible-option-type-line"><span class="ansible-option-type">list</span> / <span class="ansible-option-elements">elements=string</span></p>
 </div></td>
-<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Vault clusters jobs may not use.</p>
+<td><div class="ansible-option-indent-desc"></div><div class="ansible-option-cell"><p>Vault clusters jobs may not use. Mutually exclusive with <code class="ansible-option docutils literal notranslate"><strong><a class="reference internal" href="#ansible-collections-benemon-nomad-nomad-namespace-module-parameter-vault-configuration-allowed"><span class="std std-ref"><span class="pre">vault_configuration.allowed</span></span></a></strong></code>.</p>
 </div></td>
 </tr>
 </tbody>
