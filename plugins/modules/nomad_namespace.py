@@ -51,12 +51,13 @@ options:
       default:
         description: Node pool used when a job does not name one.
         type: str
+        required: true
       allowed:
         description: Node pools jobs may use. Mutually exclusive with O(node_pool_configuration.denied).
         type: list
         elements: str
       denied:
-        description: Node pools jobs may not use.
+        description: Node pools jobs may not use. Mutually exclusive with O(node_pool_configuration.allowed).
         type: list
         elements: str
   vault_configuration:
@@ -66,12 +67,13 @@ options:
       default:
         description: Vault cluster used when a job does not name one.
         type: str
+        required: true
       allowed:
         description: Vault clusters jobs may use. Mutually exclusive with O(vault_configuration.denied).
         type: list
         elements: str
       denied:
-        description: Vault clusters jobs may not use.
+        description: Vault clusters jobs may not use. Mutually exclusive with O(vault_configuration.allowed).
         type: list
         elements: str
   consul_configuration:
@@ -81,12 +83,13 @@ options:
       default:
         description: Consul cluster used when a job does not name one.
         type: str
+        required: true
       allowed:
         description: Consul clusters jobs may use. Mutually exclusive with O(consul_configuration.denied).
         type: list
         elements: str
       denied:
-        description: Consul clusters jobs may not use.
+        description: Consul clusters jobs may not use. Mutually exclusive with O(consul_configuration.allowed).
         type: list
         elements: str
   state:
@@ -151,7 +154,7 @@ except ImportError:
     pass
 
 _SELECTION = dict(
-    default=dict(type="str"),
+    default=dict(type="str", required=True),
     allowed=dict(type="list", elements="str"),
     denied=dict(type="list", elements="str"),
 )
@@ -170,9 +173,9 @@ RESOURCE_SPEC = dict(
             disabled_network_modes=dict(type="list", elements="str"),
         ),
     ),
-    node_pool_configuration=dict(type="dict", options=_SELECTION),
-    vault_configuration=dict(type="dict", options=_SELECTION),
-    consul_configuration=dict(type="dict", options=_SELECTION),
+    node_pool_configuration=dict(type="dict", options=_SELECTION, mutually_exclusive=[("allowed", "denied")]),
+    vault_configuration=dict(type="dict", options=_SELECTION, mutually_exclusive=[("allowed", "denied")]),
+    consul_configuration=dict(type="dict", options=_SELECTION, mutually_exclusive=[("allowed", "denied")]),
 )
 
 
