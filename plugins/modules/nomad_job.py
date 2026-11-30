@@ -154,9 +154,10 @@ def wait_for_eval(module, client, eval_id, deadline):
     module.fail_json(msg="evaluation %s did not complete within %d seconds" % (eval_id, module.params["timeout"]))
 
 
-def wait_for_deployment(module, client, dep, index, ev, deadline):
+def wait_for_deployment(module, client, dep, ev, deadline):
     """wait_for_deployment waits for the registration's deployment, whose outcome overrides the evaluation's placement
     failures: Nomad can still place them from the blocked evaluation."""
+    index = 0
     while dep.status in DEPLOYMENT_RUNNING:
         if time.monotonic() >= deadline:
             msg = "deployment %s did not finish within %d seconds" % (dep.id, module.params["timeout"])
@@ -178,7 +179,8 @@ def hcl_value(module, name, value):
     if isinstance(value, (int, float)):
         return str(value)
     if isinstance(value, str):
-        return json.dumps(value)
+        # Nomad reads the variables as HCL, which would template ${ and %{ in a value.
+        return json.dumps(value.replace("${", "$${").replace("%{", "%%{"))
     if isinstance(value, list) and not any(isinstance(v, (dict, list)) for v in value):
         return "[" + ", ".join(hcl_value(module, name, v) for v in value) + "]"
     module.fail_json(msg="hcl_variables.%s must be a string, number, boolean or a list of those" % name)
@@ -263,7 +265,7 @@ def main():
             ev = wait_for_eval(module, client, resp.eval_id, deadline)
             dep = read_or_none(lambda: client.deployments.info(ev.deployment_id)) if ev.deployment_id else None
             if dep is not None and dep.job_spec_modify_index == resp.job_modify_index:
-                result["deployment"] = wait_for_deployment(module, client, dep, 0, ev, deadline).to_json()
+                result["deployment"] = wait_for_deployment(module, client, dep, ev, deadline).to_json()
             if ev.failed_tg_allocs and "deployment" not in result:
                 module.fail_json(msg="evaluation %s could not place every allocation" % ev.id, failed_tg_allocs=ev.failed_tg_allocs,
                                  blocked_eval=ev.blocked_eval)

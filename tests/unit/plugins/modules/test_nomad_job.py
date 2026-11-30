@@ -64,6 +64,10 @@ def test_hcl_variables_reach_the_parser(run):
     run(nomad_job, dict(jobspec='job "web" {}', hcl_variables=dict(count=3, image="nginx:1.27", debug=False, tags=["a", "b"])), c)
     assert c.jobs.parse_hcl.call_args.kwargs["variables"] == 'count = 3\nimage = "nginx:1.27"\ndebug = false\ntags = ["a", "b"]'
     assert c.jobs.register.call_args.kwargs["submission"].variables == c.jobs.parse_hcl.call_args.kwargs["variables"]
+    c = client()
+    c.jobs.parse_hcl.return_value = Job(id="web", type="service")
+    run(nomad_job, dict(jobspec='job "web" {}', hcl_variables=dict(cmd='echo ${HOME} %{x} $${y}', args=["${a}"])), c)
+    assert c.jobs.parse_hcl.call_args.kwargs["variables"] == 'cmd = "echo $${HOME} %%{x} $$${y}"\nargs = ["$${a}"]'
     with pytest.raises(Fail, match="jobspec is a document, not HCL"):
         run(nomad_job, dict(jobspec=SPEC, hcl_variables=dict(count=3)), client())
     with pytest.raises(Fail, match="must be a string, number, boolean or a list"):
