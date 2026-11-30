@@ -1,2 +1,0 @@
-bugfixes:
-  - nomad_namespace - O(node_pool_configuration), O(vault_configuration) and O(consul_configuration) now require their C(default) and refuse C(allowed) with C(denied) before contacting the server; Nomad Enterprise refuses both (HTTP 500), and the documentation already called the lists mutually exclusive.

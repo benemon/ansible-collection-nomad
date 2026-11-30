@@ -4,6 +4,20 @@ benemon.nomad Release Notes
 
 .. contents:: Topics
 
+v0.5.1
+======
+
+Release Summary
+---------------
+
+Bugfix release: ``nomad_namespace`` requires each selection block's ``default`` and refuses ``allowed`` with ``denied``, as Nomad Enterprise does, and ``nomad_allocation_info`` lists a job's allocations for any job ID, including one containing a double quote.
+
+Bugfixes
+--------
+
+- nomad_allocation_info - O(job) reads the job's own allocations endpoint instead of a filter expression, so a job ID containing a double quote (which Nomad accepts) no longer fails with "invalid syntax"; with O(node_id) as well, the job's allocations are narrowed to the node.
+- nomad_namespace - O(node_pool_configuration), O(vault_configuration) and O(consul_configuration) now require their C(default) and refuse C(allowed) with C(denied) before contacting the server; Nomad Enterprise refuses both (HTTP 500), and the documentation already called the lists mutually exclusive.
+
 v0.5.0
 ======
 

@@ -1,2 +1,0 @@
-bugfixes:
-  - nomad_allocation_info - O(job) reads the job's own allocations endpoint instead of a filter expression, so a job ID containing a double quote (which Nomad accepts) no longer fails with "invalid syntax"; with O(node_id) as well, the job's allocations are narrowed to the node.
