@@ -107,20 +107,31 @@ def test_info_one_with_logs(run):
     assert (alloc_id, follow, task, log_type, origin, offset) == (ID, False, "web", "stderr", "start", 0)
 
 
-def test_info_list_filters(run):
+def test_info_job_reads_the_jobs_own_endpoint(run):
     c = client()
-    c.allocations.list.return_value = ([AllocationListStub(id=ID, job_id="web")], QueryMeta())
-    result = run(nomad_allocation_info, dict(job="web", node_id="n1", namespace="web"), c)
+    c.jobs.allocations.return_value = ([AllocationListStub(id=ID, job_id='we"b', node_id="n1")], QueryMeta())
+    result = run(nomad_allocation_info, dict(job='we"b'), c)
     assert [a["ID"] for a in result["allocations"]] == [ID]
-    q = c.allocations.list.call_args.args[0]
-    assert q.filter == 'JobID == "web" and NodeID == "n1"'
-    run(nomad_allocation_info, dict(job='we"b'), c)
-    assert c.allocations.list.call_args.args[0].filter == 'JobID == "we\\"b"'
-    run(nomad_allocation_info, dict(job="a\\b"), c)
-    assert c.allocations.list.call_args.args[0].filter == 'JobID == "a\\\\b"'
-    c.allocations.list.return_value = ([], QueryMeta())
-    assert run(nomad_allocation_info, dict(), c)["allocations"] == []
-    assert c.allocations.list.call_args.args[0].filter == ""
+    assert c.jobs.allocations.call_args.args[0] == 'we"b' and c.jobs.allocations.call_args.kwargs["all_allocs"] is True
+    c.allocations.list.assert_not_called()
+
+
+def test_info_job_and_node_narrows_to_the_node(run):
+    c = client()
+    c.jobs.allocations.return_value = ([AllocationListStub(id="a1", node_id="n1"), AllocationListStub(id="a2", node_id="n2")], QueryMeta())
+    result = run(nomad_allocation_info, dict(job="web", node_id="n2"), c)
+    assert [a["ID"] for a in result["allocations"]] == ["a2"]
+    c.allocations.list.assert_not_called()
+
+
+def test_info_node_and_all(run):
+    c = client()
+    c.allocations.list.return_value = ([AllocationListStub(id=ID, node_id="n1")], QueryMeta())
+    assert [a["ID"] for a in run(nomad_allocation_info, dict(node_id="n1"), c)["allocations"]] == [ID]
+    assert c.allocations.list.call_args.args[0].filter == 'NodeID == "n1"'
+    run(nomad_allocation_info, dict(), c)
+    assert c.allocations.list.call_args.args == ()
+    c.jobs.allocations.assert_not_called()
 
 
 def test_info_missing_allocation(run):
