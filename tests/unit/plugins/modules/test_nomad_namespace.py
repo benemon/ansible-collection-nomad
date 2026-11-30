@@ -74,3 +74,28 @@ def test_info(run):
     assert run(nomad_namespace_info, dict(name="web"), client())["namespaces"] == []
     c.namespaces.list.return_value = ([WEB], QueryMeta())
     assert run(nomad_namespace_info, dict(), c)["namespaces"] == [WEB.to_json()]
+
+
+@pytest.mark.parametrize("block", ["node_pool_configuration", "vault_configuration", "consul_configuration"])
+def test_allowed_and_denied_are_mutually_exclusive(run, block):
+    c = client(WEB)
+    with pytest.raises(Fail) as e:
+        run(nomad_namespace, {"name": "web", block: dict(default="default", allowed=["a"], denied=["b"])}, c)
+    assert "mutually exclusive: allowed|denied" in e.value.args[0]["msg"]
+    c.namespaces.register.assert_not_called()
+
+
+@pytest.mark.parametrize("block", ["node_pool_configuration", "vault_configuration", "consul_configuration"])
+def test_selection_needs_a_default(run, block):
+    c = client(WEB)
+    with pytest.raises(Fail) as e:
+        run(nomad_namespace, {"name": "web", block: dict(allowed=["a"])}, c)
+    assert "missing required arguments: default" in e.value.args[0]["msg"]
+    c.namespaces.register.assert_not_called()
+
+
+@pytest.mark.parametrize("block", ["node_pool_configuration", "vault_configuration", "consul_configuration"])
+def test_selection_with_default_and_one_list_is_accepted(run, block):
+    c = client(WEB)
+    c.namespaces.info.side_effect = [(WEB, QueryMeta()), (WEB, QueryMeta())]
+    assert run(nomad_namespace, {"name": "web", block: dict(default="default", denied=["b"])}, c)["changed"] is True
