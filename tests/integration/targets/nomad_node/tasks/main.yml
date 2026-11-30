@@ -47,6 +47,27 @@
         deadline: 1m
       register: drained
 
+    - name: Drain the drained node again
+      benemon.nomad.nomad_node:
+        node_id: "{{ node_id }}"
+        drain: true
+        ignore_system_jobs: true
+        deadline: 1m
+      register: drained_again
+
+    - name: Mark the drained node eligible
+      benemon.nomad.nomad_node:
+        node_id: "{{ node_id }}"
+        eligibility: eligible
+
+    - name: Drain the node made eligible since its drain
+      benemon.nomad.nomad_node:
+        node_id: "{{ node_id }}"
+        drain: true
+        ignore_system_jobs: true
+        deadline: 1m
+      register: redrained
+
     - name: Stop the drain and mark the node eligible
       benemon.nomad.nomad_node:
         node_id: "{{ node_id }}"
@@ -84,6 +105,10 @@
           - not drained.node.Drain
           - drained.node.SchedulingEligibility == 'ineligible'
           - drained.node.LastDrain.Status == 'complete'
+          - drained_again is not changed
+          - redrained is changed
+          - redrained.node.SchedulingEligibility == 'ineligible'
+          - redrained.node.LastDrain.Status == 'complete'
           - undrained.node.SchedulingEligibility == 'eligible'
           - by_id.nodes[0].ID == node_id
           - by_id.nodes[0].HTTPAddr is defined
