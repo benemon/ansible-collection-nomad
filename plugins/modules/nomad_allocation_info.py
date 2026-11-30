@@ -65,6 +65,8 @@ logs:
   type: str
 """
 
+import json
+
 from ansible.module_utils.basic import AnsibleModule
 
 from ansible_collections.benemon.nomad.plugins.module_utils.nomad import (
@@ -98,24 +100,23 @@ def main():
     )
     p = module.params
     client = nomad_client(module)
-    namespace = p["namespace"] or ""
     result = dict(changed=False)
     with nomad_errors(module):
         if p["alloc_id"]:
-            alloc = read_or_none(lambda: client.allocations.info(p["alloc_id"], QueryOptions(namespace=namespace)))
+            alloc = read_or_none(lambda: client.allocations.info(p["alloc_id"]))
             allocations = [alloc] if alloc else []
             if p["task"]:
                 if alloc is None:
                     module.fail_json(msg="allocation %s not found" % p["alloc_id"])
-                frames = client.alloc_fs.logs(p["alloc_id"], False, p["task"], p["log_type"], "start", 0, QueryOptions(namespace=namespace))
+                frames = client.alloc_fs.logs(p["alloc_id"], False, p["task"], p["log_type"], "start", 0)
                 result["logs"] = b"".join(f.data_bytes for f in frames).decode(errors="replace")
         else:
             filters = []
             if p["job"]:
-                filters.append('JobID == "%s"' % p["job"])
+                filters.append("JobID == %s" % json.dumps(p["job"]))
             if p["node_id"]:
-                filters.append('NodeID == "%s"' % p["node_id"])
-            allocations = client.allocations.list(QueryOptions(namespace=namespace, filter=" and ".join(filters)))[0]
+                filters.append("NodeID == %s" % json.dumps(p["node_id"]))
+            allocations = client.allocations.list(QueryOptions(filter=" and ".join(filters)))[0]
     module.exit_json(allocations=[a.to_json() for a in allocations], **result)
 
 
