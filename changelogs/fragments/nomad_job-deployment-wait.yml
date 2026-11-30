@@ -1,2 +1,0 @@
-bugfixes:
-  - nomad_job - with O(wait=true), allocations the registration's evaluation could not place no longer fail the task while the registration's deployment is still running; the deployment decides, as with C(nomad job run). A job with a deployment that can never be placed now fails at O(timeout) instead of at once.

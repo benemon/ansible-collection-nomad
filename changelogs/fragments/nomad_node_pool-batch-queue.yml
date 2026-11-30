@@ -1,2 +1,0 @@
-minor_changes:
-  - nomad_node_pool - add O(batch_queue) for Nomad 2.1's experimental batch job queue (https://github.com/benemon/ansible-collection-nomad/issues/35).

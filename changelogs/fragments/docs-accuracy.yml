@@ -1,5 +1,0 @@
-bugfixes:
-  - nomad_acl_token - the README said the token secret is returned once, at creation; every run that finds or creates the token returns it, as the Secrets guide states.
-  - nomad_allocation - the documentation said a stop acts only on a running allocation and that RV(allocation) is absent for a missing allocation; a stop acts on any allocation whose client status is not complete, failed or lost, and RV(allocation) is null for a missing one.
-  - nomad_job - the documentation said check mode returns the submitted document as RV(job); it returns the job as the server holds it when the job exists.
-  - the plugin requirements named nomadpy 0.2.0 or newer; the collection needs nomadpy 0.3.0 or newer, as requirements.txt states.

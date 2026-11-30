@@ -192,3 +192,53 @@ releases:
       name: nomad_volume_info
       namespace: ''
     release_date: '2026-11-27'
+  0.5.0:
+    changes:
+      bugfixes:
+      - nomad_acl_token - the README said the token secret is returned once, at creation;
+        every run that finds or creates the token returns it, as the Secrets guide
+        states.
+      - nomad_allocation - the documentation said a stop acts only on a running allocation
+        and that RV(allocation) is absent for a missing allocation; a stop acts on
+        any allocation whose client status is not complete, failed or lost, and RV(allocation)
+        is null for a missing one.
+      - nomad_allocation_info - a job or node ID containing a backslash is matched;
+        the filter now quotes the value as a string literal.
+      - nomad_job - O(hcl_variables) values are passed literally; Nomad read them
+        as HCL, so a value containing C(${) failed the parse and one containing C(%{)
+        was evaluated as a template.
+      - nomad_job - the documentation said check mode returns the submitted document
+        as RV(job); it returns the job as the server holds it when the job exists.
+      - nomad_job - with O(wait=true), allocations the registration's evaluation could
+        not place no longer fail the task while the registration's deployment is still
+        running; the deployment decides, as with C(nomad job run). A job with a deployment
+        that can never be placed now fails at O(timeout) instead of at once.
+      - nomad_node - O(drain=true) no longer starts a new drain on a node whose last
+        drain completed and that is still ineligible; a node made eligible since its
+        drain, or whose last drain was canceled, is drained again.
+      - the plugin requirements named nomadpy 0.2.0 or newer; the collection needs
+        nomadpy 0.3.0 or newer, as requirements.txt states.
+      minor_changes:
+      - nomad_allocation - a stop returns the allocation before and after it as the
+        diff; a restart and a signal return no diff, as documented.
+      - nomad_node_pool - add O(batch_queue) for Nomad 2.1's experimental batch job
+        queue (https://github.com/benemon/ansible-collection-nomad/issues/35).
+      release_summary: 'Node pool batch queues: ``nomad_node_pool`` sets, switches
+        and removes Nomad 2.1''s experimental batch job queue. ``nomad_job`` lets
+        the registration''s deployment decide placement failures, as ``nomad job run``
+        does; ``nomad_node`` treats a completed drain as drained; and the collection
+        requires nomadpy 0.4.0. The documentation is corrected against the code and
+        restructured.'
+      security_fixes:
+      - nomad_exec connection - the collection now requires nomadpy 0.4.0, whose exec
+        handshake no longer writes the ACL token or basic-auth credentials to DEBUG
+        logs, and whose client configuration no longer prints basic-auth userinfo
+        from the address in its repr.
+    fragments:
+    - docs-accuracy.yml
+    - house-review-fixes.yml
+    - nomad_job-deployment-wait.yml
+    - nomad_node_pool-batch-queue.yml
+    - nomadpy-0.4.0.yml
+    - release-0.5.0.yml
+    release_date: '2026-11-30'
