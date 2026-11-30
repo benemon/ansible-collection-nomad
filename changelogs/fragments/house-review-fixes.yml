@@ -1,6 +1,0 @@
-minor_changes:
-  - nomad_allocation - a stop returns the allocation before and after it as the diff; a restart and a signal return no diff, as documented.
-bugfixes:
-  - nomad_node - O(drain=true) no longer starts a new drain on a node whose last drain completed and that is still ineligible; a node made eligible since its drain, or whose last drain was canceled, is drained again.
-  - nomad_job - O(hcl_variables) values are passed literally; Nomad read them as HCL, so a value containing C(${) failed the parse and one containing C(%{) was evaluated as a template.
-  - nomad_allocation_info - a job or node ID containing a backslash is matched; the filter now quotes the value as a string literal.
